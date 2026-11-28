@@ -1,6 +1,5 @@
 [README.md](https://github.com/user-attachments/files/35556857/README.md)
-# BK TabPad
-BK TabPad – Tablet-Steuerpult für OBS und Twitch. Kostenlos. Made by BlackKrocko.
+
 # 🐊 BK TabPad
 
 **Dein Tablet als Steuerpult für OBS und Twitch – kostenlos, ohne Abo, ohne Tastenlimit.**
