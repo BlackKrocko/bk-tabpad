@@ -115,4 +115,4 @@ Programmiert in Zusammenarbeit mit der KI Claude (Anthropic).
 
 ---
 
-[Impressum](HIER-LINK-ZU-DEINEM-IMPRESSUM)
+
