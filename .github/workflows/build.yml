@@ -4,6 +4,11 @@ name: Setup bauen
 # Startet nur von Hand (Actions -> "Setup bauen" -> "Run workflow") oder bei einem neuen Versions-Tag.
 on:
   workflow_dispatch:
+    inputs:
+      entwurf:
+        description: "Release-Entwurf für die Version aus server.js anlegen"
+        type: boolean
+        default: false
   push:
     tags: ["v*"]
 
@@ -42,11 +47,12 @@ jobs:
             Fertig/Pruefsumme.txt
           if-no-files-found: error
 
-      - name: Release-Entwurf anlegen (nur bei Versions-Tag)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Release-Entwurf anlegen (nur bei Versions-Tag oder Haken)
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.entwurf
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $v = "${{ github.ref_name }}".TrimStart("v")
-          gh release create "${{ github.ref_name }}" --draft --title "$v" --notes "Text folgt" (Get-ChildItem Fertig\BK-TabPad-Setup-*.exe).FullName Fertig\Pruefsumme.txt
+          $v = [regex]::Match((Get-Content server.js -Raw), 'VERSION = "([^"]+)"').Groups[1].Value
+          $files = @((Get-ChildItem Fertig\BK-TabPad-Setup-*.exe).FullName, "Fertig\Pruefsumme.txt")
+          gh release create "v$v" --draft --target "${{ github.sha }}" --title "$v" --notes "Text folgt" @files
