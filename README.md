@@ -105,7 +105,7 @@ Der Programmcode steht unter der **GNU AGPL-3.0** ([LICENSE](LICENSE)) mit [Zusa
 
 - „Made by BlackKrocko“ bleibt in der Oberfläche sichtbar, auch in veränderten Fassungen.
 - Veränderte Fassungen müssen als verändert gekennzeichnet sein und einen **anderen Namen** tragen.
-- Name, Krokodil-Maskottchen, Programmsymbol und die BK-Grafiken sind **nicht** freigegeben (alle Rechte bei BlackKrocko).
+- Name, Krokodil-Maskottchen und Programmsymbol bleiben als **Marke** geschützt: Veränderte Fassungen dürfen sie nicht als eigenen Namen oder eigenes Logo verwenden.
 
 Eine deutsche Zusammenfassung steht in [LIZENZ.txt](LIZENZ.txt) und wird bei der Installation angezeigt.
 Bitte verlinke am liebsten diese Seite statt die Datei weiterzugeben – nur hier gibt es die geprüfte Fassung mit Prüfsumme.
@@ -120,6 +120,26 @@ Die Nutzung erfolgt **ohne Gewähr und auf eigenes Risiko**. Halte BK TabPad akt
 
 Der komplette Quelltext liegt in diesem Repository. Die Setup-Dateien baut GitHub automatisch daraus.
 Wie du selbst baust, steht in [BAUEN.md](BAUEN.md).
+
+---
+
+## ✍️ Code signing policy
+
+BK TabPad hat die kostenlose Code-Signierung für Open-Source-Projekte bei der SignPath Foundation beantragt. Nach der Zusage gilt:
+**Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).**
+
+- Signiert werden nur Setup-Dateien, die GitHub aus diesem Repository baut ([build.yml](.github/workflows/build.yml)). Jede Signierung wird von Hand freigegeben.
+- **Team:** Authors, Reviewers und Approvers: [BlackKrocko](https://github.com/BlackKrocko). Beiträge anderer prüft BlackKrocko vor der Übernahme.
+- Alle Team-Mitglieder nutzen Zwei-Faktor-Anmeldung bei GitHub und SignPath.
+
+### Privacy policy
+
+This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. Exceptions, all described in the license shown during installation:
+- **GitHub:** BK TabPad asks GitHub whether a new version exists. No user data is sent.
+- **Twitch:** only if you connect your Twitch account.
+- **Cloudflare:** only if you turn on remote access (tunnel).
+
+Deutsch: BK TabPad schickt keine Daten an mich oder an Dritte. Verbindungen entstehen nur zu GitHub (Prüfung auf neue Versionen, ohne Nutzerdaten), zu Twitch (wenn du dein Konto verbindest) und zu Cloudflare (nur bei eingeschaltetem Fernzugriff).
 
 ---
 

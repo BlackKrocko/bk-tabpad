@@ -38,14 +38,12 @@ b) Kennzeichnung: Veränderte Fassungen müssen deutlich als verändert
    BlackKrocko ausgegeben werden.
 c) Name und Marke: Veränderte Fassungen dürfen nicht „BK TabPad“ heißen und
    den Namen „BlackKrocko“ nur für die Namensnennung nach a) verwenden.
-   Die Lizenz gibt keine Rechte am Namen „BK TabPad“, am Namen
+   Die Lizenz gibt keine Markenrechte an den Namen „BK TabPad“ und
    „BlackKrocko“, am Krokodil-Maskottchen oder an den Logos.
-d) Grafiken: Das Krokodil-Maskottchen, das Programmsymbol (BKTabPad.ico,
-   public/img/icon.png), die Bilder public/img/bk-*.png und die Bilder im
-   Ordner installer stehen NICHT unter der AGPL-3.0. Alle Rechte daran
-   liegen bei BlackKrocko. Du darfst sie nur zusammen mit der unveränderten,
-   offiziellen Fassung von BK TabPad nutzen und weitergeben. Wer eine
-   veränderte Fassung verbreitet, ersetzt sie durch eigene Grafiken.
+d) Grafiken: Auch die Grafiken stehen unter der AGPL-3.0. Das
+   Krokodil-Maskottchen, das Programmsymbol und die Installer-Bilder
+   dürfen veränderte Fassungen aber nicht als eigenes Logo oder
+   Erkennungszeichen verwenden (siehe c).
 
 4. DATENSCHUTZ UND VERBINDUNGEN
 BK TabPad läuft auf deinem eigenen PC. Es werden keine Nutzerdaten,

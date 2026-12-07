@@ -19,15 +19,15 @@ following additional terms, permitted by section 7 of that license:
 
 3. Names and trademarks (section 7 e). This license does not grant any
    rights to use the names "BK TabPad" or "BlackKrocko", the crocodile
-   mascot or the logos, except as required for the attribution in term 1.
-   Modified versions must use a different name.
+   mascot or the logos as trade names, trademarks or service marks, except
+   as required for the attribution in term 1. Modified versions must use a
+   different name and must not use the crocodile mascot, the program icon
+   (BKTabPad.ico, public/img/icon.png) or the images in the folder
+   installer/ as their logo or branding.
 
-Artwork not covered by the AGPL-3.0:
-The crocodile mascot, the program icon (BKTabPad.ico, public/img/icon.png),
-the images public/img/bk-*.png and the images in the folder installer/ are
-not licensed under the AGPL-3.0. All rights reserved by BlackKrocko. They
-may be used and redistributed only as part of the unmodified official
-release of BK TabPad. Distributors of modified versions must replace them.
+All files in this repository, including the artwork, are licensed under the
+AGPL-3.0 with these additional terms. Term 3 restricts only their use as
+names, logos or branding.
 
 Third-party components keep their own licenses: qr/ (MIT, Kazuhiko Arase),
 Node.js (MIT) and cloudflared (Apache-2.0), which are downloaded during the

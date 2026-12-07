@@ -30,4 +30,4 @@ So baust du sie selbst auf einem Windows-PC:
 
 Trage in `server.js` bei `TW_BUILTIN` eine **eigene Twitch-Client-ID** ein (https://dev.twitch.tv/console). Die vorhandene gehört zur offiziellen Fassung.
 
-Bitte beachte außerdem die Zusatzbedingungen in `ADDITIONAL-TERMS.txt`: anderer Name, eigene Grafiken, „Made by BlackKrocko“ bleibt sichtbar und die Fassung ist als verändert gekennzeichnet.
+Bitte beachte außerdem die Zusatzbedingungen in `ADDITIONAL-TERMS.txt`: anderer Name, eigenes Logo statt Krokodil, „Made by BlackKrocko“ bleibt sichtbar und die Fassung ist als verändert gekennzeichnet.

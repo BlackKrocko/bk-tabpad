@@ -275,9 +275,7 @@ kannst dasselbe mit deinem eigenen Maskottchen oder Logo machen:
 5) Die Bilder wie oben beschrieben in BK TabPad hinzufuegen und auf Tasten legen.
 Tipp: Gleicher Stil, gleiche Hintergrundfarbe und ein Referenzbild sorgen
 dafuer, dass alle Icons zusammen wie ein Set wirken.
-Die mitgelieferten Standard-Icons selbst duerfen nicht herausgezogen oder
-weitergegeben werden (siehe Lizenz, Abschnitt 3 d). Eigene Icons sind dagegen ausdruecklich
-erlaubt.
+Eigene Icons sind ausdruecklich erlaubt.
 
 Löschen am Tablet: In der Kategorie "Eigene" auf "Bilder löschen" tippen und
 dann das Bild antippen, das weg soll. Wird es noch von Tasten benutzt, fragt
@@ -386,8 +384,8 @@ zurückbleiben. Sie ist harmlos und verweist dann ins Leere.
 - BK TabPad ist Open Source (GNU AGPL-3.0 mit Zusatzbedingungen, siehe
   "LIZENZ.txt" im Programmordner). Kostenlos für dich und deine Streams.
   Der Quelltext liegt auf https://github.com/BlackKrocko/bk-tabpad.
-  Veränderte Fassungen brauchen einen anderen Namen; Maskottchen und
-  BK-Grafiken sind nicht freigegeben.
+  Veränderte Fassungen brauchen einen anderen Namen und duerfen das
+  Krokodil nicht als eigenes Logo nutzen.
 - BK TabPad: Made by BlackKrocko. Mehr von mir: Twitch twitch.tv/blackkrocko,
   YouTube youtube.com/@Blackkrocko, Discord discord.gg/a5kaGDQ7nc Die Versionsnummer steht unten rechts auf
   dem Tablet und im PC-Fenster.
