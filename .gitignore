@@ -1,0 +1,10 @@
+# Beim Bauen erzeugt oder heruntergeladen
+node/
+nodetmp/
+node.zip
+cloudflared.exe
+BKTabPad.exe
+build/
+Fertig/
+# Private Notizen
+ERSTELLER-HINWEISE.txt

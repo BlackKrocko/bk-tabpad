@@ -81,7 +81,7 @@ Ohne Ladekabel hilft oft schon, den **Energiesparmodus** auszuschalten. Weitere 
 - OBS-Passwort und Twitch-Schlüssel werden **verschlüsselt** gespeichert und nie an mich oder Dritte geschickt.
 - Tasten, die **Programme starten, Tastenkürzel senden oder Text eintippen**, musst du einmal im PC-Fenster freigeben. Über den Fernzugriff funktionieren sie nie.
 
-**Sicherheitslücke gefunden?** Bitte nicht öffentlich posten, sondern mir auf [Discord](https://discord.gg/a5kaGDQ7nc) eine Direktnachricht schicken.
+**Sicherheitslücke gefunden?** Bitte nicht öffentlich posten, siehe [SECURITY.md](SECURITY.md).
 
 ---
 
@@ -100,11 +100,26 @@ Auf meinem [Discord](https://discord.gg/a5kaGDQ7nc) im Kanal für BK-TabPad-Fehl
 
 ## 📄 Lizenz und Haftung
 
-BK TabPad ist **kostenlos** – auch für monetarisierte Kanäle. Nicht erlaubt sind unter anderem Verkauf, Umbenennung, das Entfernen von „Made by BlackKrocko“ und **eigene Download-Spiegel**. Bitte verlinke immer auf diese Seite statt die Datei weiterzugeben. Die vollständige Lizenz wird bei der Installation angezeigt.
+BK TabPad ist **kostenlos und Open Source** – auch für monetarisierte Kanäle.
+Der Programmcode steht unter der **GNU AGPL-3.0** ([LICENSE](LICENSE)) mit [Zusatzbedingungen](ADDITIONAL-TERMS.txt):
+
+- „Made by BlackKrocko“ bleibt in der Oberfläche sichtbar, auch in veränderten Fassungen.
+- Veränderte Fassungen müssen als verändert gekennzeichnet sein und einen **anderen Namen** tragen.
+- Name, Krokodil-Maskottchen, Programmsymbol und die BK-Grafiken sind **nicht** freigegeben (alle Rechte bei BlackKrocko).
+
+Eine deutsche Zusammenfassung steht in [LIZENZ.txt](LIZENZ.txt) und wird bei der Installation angezeigt.
+Bitte verlinke am liebsten diese Seite statt die Datei weiterzugeben – nur hier gibt es die geprüfte Fassung mit Prüfsumme.
 
 Die Nutzung erfolgt **ohne Gewähr und auf eigenes Risiko**. Halte BK TabPad aktuell – insbesondere bei Sicherheitsupdates.
 
 „OBS Studio“, „Twitch“ und „Stream Deck“ sind Marken ihrer jeweiligen Inhaber. BK TabPad steht in keiner Verbindung zu ihnen.
+
+---
+
+## 🛠️ Quelltext und selbst bauen
+
+Der komplette Quelltext liegt in diesem Repository. Die Setup-Dateien baut GitHub automatisch daraus.
+Wie du selbst baust, steht in [BAUEN.md](BAUEN.md).
 
 ---
 

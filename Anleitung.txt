@@ -1,0 +1,672 @@
+﻿BK TABPAD - ANLEITUNG (Version 1.0)
+===================================
+
+WAS IST DAS?
+Mit BK TabPad wird dein Tablet zur Fernbedienung für deinen Stream:
+Ein Tipp auf eine Taste wechselt in OBS die Szene, startet die Aufnahme,
+schaltet eine Audioquelle stumm und mehr. Es läuft auf Fire Tablets, Android-
+Tablets und iPads. Du musst nichts extra herunterladen.
+
+
+WAS DU BRAUCHST
+- Einen Windows-PC (Windows 10 oder 11) mit OBS Studio ab Version 28
+- Ein Tablet mit Browser (Fire Tablet, Android oder iPad)
+- PC und Tablet im selben WLAN (nicht im Gästenetz)
+
+
+1. INSTALLIEREN (am PC)
+-----------------------
+1) Die Datei "BK-TabPad-Setup" doppelklicken.
+2) Falls Windows warnt ("Der Computer wurde durch Windows geschützt"):
+   auf "Weitere Informationen" und dann "Trotzdem ausführen" klicken.
+3) Die Lizenzvereinbarung lesen, den Haken "Ich habe die Lizenz-
+   vereinbarung gelesen und akzeptiere sie" setzen und auf "Weiter" klicken.
+   Ohne Haken geht es nicht weiter.
+4) Die Installation läuft von selbst. Am Ende "Fertig stellen" klicken.
+5) Wenn die Windows-Firewall fragt, ob der Zugriff erlaubt sein soll:
+   "Privates Netzwerk" angekreuzt lassen und auf "Zugriff zulassen" klicken.
+6) BK TabPad startet im Hintergrund. Neben der Uhr erscheint ein kleines
+   Symbol (eventuell unter dem Pfeil "Ausgeblendete Symbole anzeigen"), und
+   ein Fenster mit dem QR-Code öffnet sich. Ein Symbol liegt auch auf dem
+   Desktop und im Startmenü.
+
+
+2. TABLET VERBINDEN
+-------------------
+Im Fenster auf dem PC siehst du unter "1. Tablet verbinden" einen QR-Code
+und einen Link.
+1) Tablet-Kamera auf den QR-Code halten und den Link öffnen.
+   Wenn die Kamera keine QR-Codes erkennt, den Link im Tablet-Browser
+   abtippen oder aufs Tablet schicken.
+2) Es erscheint das Raster mit den Tasten.
+Das Fenster kannst du jederzeit wieder öffnen: Doppelklick auf das Symbol
+neben der Uhr, oder Rechtsklick und "Fenster öffnen". Mit "Link kopieren"
+im selben Menü bekommst du den Link in die Zwischenablage.
+
+
+3. OBS VERBINDEN
+----------------
+Beim ersten Start fuehrt dich der Einrichtungsassistent mit Bildern durch
+diesen Schritt. Spaeter oeffnest du die Bilder im PC-Fenster unter
+"2. OBS verbinden" mit "Bildanleitung zeigen". Kurz gesagt:
+1) In OBS oben im Menü: Werkzeuge, dann "WebSocket-Servereinstellungen".
+2) "WebSocket-Server aktivieren" anhaken, "Authentifizierung aktivieren"
+   anhaken und ein Passwort festlegen (der Port ist normalerweise 4455).
+3) Auf "Verbindungsinformationen anzeigen" klicken und das Serverpasswort
+   kopieren.
+4) Im PC-Fenster von BK TabPad Adresse 127.0.0.1, Port 4455 und das Passwort
+   eintragen und auf "Speichern und testen" klicken. Es sollte "OBS
+   verbunden" erscheinen.
+
+
+4. TASTEN EINRICHTEN (am Tablet)
+--------------------------------
+1) Oben auf "Bearbeiten" tippen, dann eine Taste antippen.
+2) Beschriftung, Farbe und Symbol auswählen.
+3) Bei "Aktion" festlegen, was die Taste tun soll. Bei "Wert" bietet das
+   Programm eine Liste aus OBS zur Auswahl an (Szenen, Quellen, Audioquellen):
+
+   Aktion                              Wert
+   OBS: Szene wechseln                 Szene aus der Liste
+   OBS: Quelle an/aus                  Quelle aus der Liste (Szene/Quelle)
+   OBS: Filter an/aus                  Filter aus der Liste (Quelle/Filter)
+   OBS: Medienquelle steuern           Medienquelle und Abspielen/Pause/Stopp/Neustart
+   OBS: Text ändern                    Textquelle und neuer Text
+   OBS: Übergang wählen                Übergang (z. B. dein Stinger)
+   OBS: Studio-Modus an/aus            leer lassen
+   OBS: Studio-Übergang auslösen       leer lassen
+   OBS: Stream starten/stoppen         leer lassen
+   OBS: Aufnahme starten/stoppen       leer lassen
+   OBS: Replay speichern               leer lassen (Replay-Puffer muss laufen)
+   OBS: Replay-Puffer an/aus           leer lassen
+   OBS: Kapitelmarke setzen            Name (kann leer bleiben); OBS 30.2+, Hybrid MP4
+   OBS: Virtuelle Kamera an/aus        leer lassen
+   OBS: Szenensammlung wechseln        Name aus der Liste
+   OBS: Profil wechseln                Name aus der Liste
+   Audioquelle stumm/laut              Audioquelle aus der Liste
+   Lautstärke setzen                   Audioquelle und Prozent (0 bis 100)
+   Tastenkürzel senden                 z. B. Strg+Alt+F13
+   Medientaste senden                  Play/Pause, Nächster Titel, Lauter ...
+   Sound abspielen                     Sound aus der Liste (im PC-Fenster hinzufügen)
+   Sounds stoppen                      leer lassen
+   Text einfügen                       Text (landet dort, wo am PC der Cursor ist)
+   Programm starten                    Pfad zum Programm
+   Webseite öffnen                     Adresse mit http:// oder https://
+   Seite öffnen                        Seite auf dem Tablet (für Ordner-Tasten)
+   Webseite am Tablet öffnen           Adresse, öffnet sich am Tablet in neuem Tab
+   (Webseite öffnen dagegen öffnet die Adresse am PC.)
+   Panik-Taste                         Mehrere Schritte (siehe unten)
+
+   Läuft OBS gerade nicht, kannst du die Namen auch von Hand eintragen. Sie
+   müssen genau so geschrieben sein wie in OBS (Groß- und Kleinschreibung
+   beachten).
+
+   PANIK-TASTE (mehrere Aktionen mit einem Tipp)
+   Waehle bei "Aktion" die Panik-Taste und fuege Schritte hinzu, zum Beispiel:
+     1. OBS: Szene wechseln -> "Gleich zurueck"
+     2. Audioquelle stumm schalten -> Mikrofon
+     3. Medientaste senden -> Play/Pause (setzt Spotify fort)
+   Die Schritte laufen von oben nach unten. Klappt einer nicht, laufen die
+   anderen trotzdem, und du siehst, welcher Schritt fehlgeschlagen ist.
+   Zur Sicherheit musst du die Panik-Taste standardmaessig zweimal tippen.
+   Die Medientasten wirken wie die Tasten einer Multimedia-Tastatur. Spotify
+   muss dafuer laufen.
+
+   WARTEN: In der Panik-Taste gibt es den Schritt "Warten (Sekunden)".
+   Beispiel: Szene "Gleich zurueck", 300 Sekunden warten, Szene "Live".
+   Sobald ein Warten-Schritt dabei ist, laeuft die Taste im Hintergrund.
+   Fehler dort erscheinen dann als Hinweis am PC.
+
+   TASTENKUERZEL: Der Befehl wirkt wie eine echte Tastatur. Nimm am besten
+   F13 bis F24 und stelle dasselbe Kuerzel im Programm ein (z. B. Discord).
+   Manche Spiele und Programme mit Anti-Cheat ignorieren so etwas.
+
+   ORDNER: Lege eine Taste mit "Seite öffnen" an und baue auf der Zielseite
+   eine Taste "Zurueck". In den Einstellungen kannst du die Seitenreiter
+   ausblenden, dann wirken die Seiten wie Ordner.
+
+   ANZEIGEN AUF DEN TASTEN: Ein gruener Punkt zeigt, dass die Szene aktiv ist
+   (oder Replay-Puffer, Virtuelle Kamera, Studio-Modus laufen). Ein roter
+   Punkt heisst live oder Aufnahme. Stummgeschaltete Quellen sind abgedunkelt.
+
+   WIDGETS (Einstellungen > Widget hinzufuegen):
+     Audio-Pegel, Lautstaerke-Regler, Stream-Gesundheit (CPU, FPS, Bitrate,
+     verlorene Frames), OBS-Vorschau (Standbild) und Twitch-Chat.
+     Twitch-Chat: wird direkt von Twitch gelesen (nur lesen, kein Login). Du
+     kannst den Kanalnamen oder die Twitch-Adresse eintragen.
+     VERSCHIEBEN: Im Bearbeiten-Modus das Widget gedrueckt halten und an die
+     neue Stelle ziehen. Ein gruener Rahmen zeigt, dass dort Platz ist, ein
+     roter, dass etwas im Weg liegt. Auf manchen Tablets klappt das Ziehen nur
+     mit zwei Fingern. Antippen oeffnet die Einstellungen, das X entfernt es.
+
+   SOUNDS: Im PC-Fenster unter "Sounds" Dateien hineinziehen (mp3, wav, m4a,
+   wma, aac). Sie spielen auf dem PC ab.
+
+   PROFILE: In den Einstellungen kannst du pro Geraet ein eigenes Layout
+   anlegen. Mit "Layout sichern" und "Layout laden" speicherst du dein Layout
+   als Datei oder teilst es mit anderen.
+4) Auf "Speichern" tippen. Zum Schluss oben auf "Fertig" tippen.
+   Jetzt löst ein Tipp auf die Taste die Aktion aus.
+
+SICHERHEITSABFRAGE: Bei "Stream starten/stoppen" musst du die Taste zweimal
+antippen (innerhalb von 3 Sekunden), damit niemand versehentlich live geht.
+Im Editor kannst du das für jede andere Taste ebenfalls ein- oder ausschalten.
+
+OBS-STATUS: Oben auf dem Tablet zeigt ein Punkt, ob OBS verbunden ist. Läuft
+OBS nicht, sind die Tasten ausgegraut und gesperrt. Sobald OBS läuft, werden
+sie von selbst wieder aktiv. Das Sperren kannst du im Zahnrad abschalten.
+
+LIVESTREAM-TIMER: Wenn du live bist, zeigt die Leiste oben "LIVE" mit der
+Laufzeit des Streams, bei einer Aufnahme "REC" mit der Aufnahmedauer.
+
+SZENEN ALS TASTEN: Im Zahnrad legt "Szenen aus OBS als Tasten anlegen" für
+jede OBS-Szene automatisch eine Taste auf freien Feldern der aktuellen Seite
+an. Szenen, die schon eine Taste haben, werden übersprungen.
+
+AUDIO-PEGEL-WIDGET: Zeigt die Lautstärke deiner Audioquellen live auf dem
+Tablet. So legst du es an: Im Zahnrad "Audio-Pegel-Widget hinzufügen" (oder
+im Bearbeiten-Modus ein leeres Feld antippen und "Audio-Pegel-Widget hier
+einfügen" wählen). Dann die Audioquellen ankreuzen, die du sehen willst, und
+Breite, Höhe und Position in Feldern einstellen. Je mehr Quellen, desto mehr
+Platz sollte das Widget haben. Ein Tipp auf einen Balken schaltet die Quelle
+stumm oder wieder laut. Stumme Quellen sind grau. Im Bearbeiten-Modus öffnet
+ein Tipp auf das Widget seine Einstellungen. OBS zeigt Pegel nur für Quellen
+an, die gerade aktiv sind (globale Audiogeräte und Quellen der aktuellen
+Szene). Im Zahnrad kannst du die "Pegel-Qualität" einstellen: "Sparsam" ist
+für alte Tablets gedacht.
+
+BK-ICON-SET: Beim Bearbeiten einer Taste gibt es unter "Symbol" den Reiter
+"BK-Set" mit neun Krokodil-Icons: Mikrofon, Desktop-Audio 1 und 2, Starting
+Soon, Intro, Game, Just Chatting, Gleich zurueck und Outro. Bei Tasten, die
+aus den OBS-Szenen angelegt werden, und beim Waehlen einer Audioquelle oder
+Szene sucht die App selbst ein passendes Icon, wenn die Taste noch keins hat
+(zum Beispiel "Starting Soon", "Intro", "Game", "Desktop-Audio 2",
+"Mikrofon-/AUX-Audio"). Du kannst es jederzeit aendern.
+
+TASTE OHNE HINTERGRUND: Beim Bearbeiten einer Taste gibt es "Tastenhintergrund:
+Mit Farbe / Ohne Hintergrund". Ohne Hintergrund steht nur das Icon mit
+Beschriftung auf dem Hintergrund der App, die Taste bleibt gleich gross und
+zeigt weiter ihre Punkte (aktiv, live, stumm). Die dunklen Krokodile sehen
+auf dem Hintergrund "Grau" am besten aus: Einstellungen > Darstellung >
+Grau (heller als Dunkel, dunkler als Hell). Die Wahl gilt pro Geraet.
+
+UMBENENNEN IN OBS: Benennst du in OBS eine Szene, eine Quelle oder einen Filter
+um, passt BK TabPad die Tasten selbst an (auch Panik-Tasten und Widgets). Hat
+die Taste den alten Namen als Beschriftung, bekommt sie den neuen. Das Tablet
+zeigt kurz einen Hinweis. Das ist ein Ja/Nein-Schalter unter Einstellungen (Zahnrad), standardmaessig an.
+Das klappt, solange BK TabPad und OBS dabei
+verbunden sind. Wurde in OBS umbenannt, waehrend BK TabPad aus war, bitte die
+Taste einmal neu auswaehlen.
+
+BILDSCHIRM AN LASSEN: Unter Einstellungen gibt es "Bildschirm wach halten". Die
+Seite laeuft im WLAN ueber http, dort erlaubt der Browser den normalen
+"Wake Lock" nicht. Deshalb spielt BK TabPad unsichtbar ein winziges, stummes
+Video, das den Bildschirm wach haelt. Beim ersten Antippen startet es. Hilft
+das auf deinem Geraet nicht, stelle am Tablet die Ruhezeit auf das Maximum
+(Fire: Einstellungen > Display > Ruhezustand). Fire-Tablets haben ausserdem
+unter Entwickleroptionen "Aktiv lassen" (am Netzteil): die Entwickleroptionen
+schaltest du frei, indem du siebenmal auf die Seriennummer tippst.
+Das Tablet am besten am Kabel lassen und die Helligkeit niedrig stellen.
+
+STARTER-DECK: Beim allerersten Start sind schon Tasten da: die Szenen Starting Soon,
+Intro, Game, Just Chatting, Be Right Back und See You Soon sowie die Audiotasten
+Mikrofon, Desktop 1 und Desktop 2, alle mit Krokodil-Icon. Sobald BK TabPad mit
+OBS verbunden ist, sucht die App fuer jede Taste die passende Szene oder
+Audioquelle in deinem OBS und stellt sie ein. Gibt es eine Szene nicht, bleibt
+die Taste stehen und du waehlst sie beim Bearbeiten aus der Liste. Alles andere
+richtest du selbst ein. "Alle Tasten und Seiten zuruecksetzen" bringt das
+Starter-Deck zurueck.
+
+LEERES DECK: Ein neues Deck startet leer. Auf dem Tablet gibt es dann einen
+Knopf, der alle OBS-Szenen als Tasten anlegt.
+
+TASTEN VERSCHIEBEN: Im Bearbeiten-Modus eine Taste gedrückt halten und auf
+ein anderes Feld ziehen. Ist das Feld leer, springt die Taste dorthin. Liegt
+dort schon eine Taste, tauschen beide die Plätze. Zieht man eine Taste auf
+den Reiter einer anderen Seite, wandert sie auf diese Seite.
+
+Weitere Seiten legst du oben mit "+ Seite" an. Das Raster (zum Beispiel
+weniger Felder für kleine Tablets) stellst du über das Zahnrad ein.
+Alle Einstellungen werden automatisch auf dem PC gespeichert.
+
+
+
+5. EIGENE ICONS
+---------------
+Hinzufügen am Tablet: Beim Bearbeiten einer Taste unter "Symbol" die
+Kategorie "Eigene" wählen und auf "Bild hinzufügen" tippen. Dann ein oder
+mehrere Bilder aus der Galerie des Tablets auswählen. Das Bild wird
+automatisch quadratisch angepasst und sofort für die Taste ausgewählt.
+
+Hinzufügen am PC: Im PC-Fenster unter "3. Eigene Icons" Bilder (PNG, JPG,
+WebP oder SVG) in das gestrichelte Feld ziehen.
+
+GANZES BILD: Wählst du ein eigenes Bild aus, wird es automatisch als Bild
+der Taste benutzt. Unter "Darstellung" kannst du zwischen "Ganzes Bild" und
+"Symbol auf Farbe" wechseln und die Beschriftung auf dem Bild ein- oder
+ausschalten. Die Tasten füllen das ganze Display. Das Bild bleibt dabei
+quadratisch und sitzt genau mittig in der Taste.
+Bilder mit transparentem Hintergrund (PNG) werden an den leeren Rändern
+automatisch zugeschnitten, damit sie die Taste ganz ausfüllen. Die
+durchsichtigen Stellen zeigen den dunklen Hintergrund. Bilder ohne
+Transparenz (zum Beispiel Fotos) werden mittig quadratisch zugeschnitten.
+Am besten passen quadratische Bilder ab 512 x 512 Pixel. Alle Bilder
+werden auf 512 x 512 Pixel gespeichert.
+
+EIGENE ICONS MIT KI IM STIL DES STANDARD-PAKETS
+Die mitgelieferten Icons zeigen ein Maskottchen in verschiedenen Rollen. Du
+kannst dasselbe mit deinem eigenen Maskottchen oder Logo machen:
+1) Ein Bild deines Maskottchens bereithalten (am besten freigestellt oder
+   auf einfarbigem Hintergrund).
+2) Eine KI mit Bildbearbeitung oeffnen (zum Beispiel Google Flow / Nano
+   Banana, ChatGPT oder eine andere deiner Wahl) und dein Maskottchen als
+   Referenzbild anhaengen.
+3) Diesen Prompt einfuegen und die Teile in Klammern anpassen:
+   "Using the attached mascot as the exact style reference (same character,
+   same look, same colors and proportions), create [ANZAHL] separate icons in
+   a clean grid. Each icon shows the same mascot in a different pose, centered
+   in its own cell with at least 15 % empty space around it. Plain, flat,
+   solid bright magenta background (#FF00FF), no shadow, no gradient, no
+   text, no border. Poses: [1) holding a microphone, 2) wearing headphones,
+   3) waving goodbye ...]. Consistent style and size. Square image."
+4) Das Ergebnis speichern. Bilder mit einfarbigem Hintergrund musst du
+   freistellen und einzeln speichern. Am einfachsten laesst du die KI jedes
+   Motiv als eigenes Bild mit transparentem Hintergrund (PNG) erzeugen.
+5) Die Bilder wie oben beschrieben in BK TabPad hinzufuegen und auf Tasten legen.
+Tipp: Gleicher Stil, gleiche Hintergrundfarbe und ein Referenzbild sorgen
+dafuer, dass alle Icons zusammen wie ein Set wirken.
+Die mitgelieferten Standard-Icons selbst duerfen nicht herausgezogen oder
+weitergegeben werden (siehe Lizenz, Abschnitt 3 d). Eigene Icons sind dagegen ausdruecklich
+erlaubt.
+
+Löschen am Tablet: In der Kategorie "Eigene" auf "Bilder löschen" tippen und
+dann das Bild antippen, das weg soll. Wird es noch von Tasten benutzt, fragt
+das Programm nach. Die Tasten bleiben erhalten, verlieren nur das Bild.
+Die eingebauten Symbole (Emojis) lassen sich nicht löschen.
+
+Wo liegen die Bilder? Auf dem PC im Ordner  %APPDATA%\BKTabPad\icons  .
+Im PC-Fenster öffnet der Knopf "Ordner öffnen" ihn direkt. Das Tablet
+speichert keine eigene Kopie, es holt die Bilder vom PC. Deshalb werden sie
+nur angezeigt, wenn BK TabPad am PC läuft. Du kannst auch fertige PNG-Dateien
+selbst in diesen Ordner kopieren. Die neuesten Bilder stehen in der Auswahl
+ganz vorn. Den Ordner kannst du sichern und an andere weitergeben.
+
+
+6. ALS APP AUF DEM TABLET ABLEGEN
+---------------------------------
+Mache das, während der Link mit dem Schlüssel (?t=...) oben im Browser
+steht:
+- iPad (Safari): Teilen-Symbol, dann "Zum Home-Bildschirm".
+- Android (Chrome): Menü (drei Punkte), dann "Zum Startbildschirm
+  hinzufügen" oder "App installieren".
+- Fire Tablet (Silk): Browser-Menü, dann ein ähnlicher Eintrag, zum
+  Beispiel "Zum Startbildschirm hinzufügen". Die Bezeichnung kann
+  abweichen.
+Tipp: Stelle beim Tablet den Bildschirm-Timeout auf "nie" und lass es
+am Ladekabel.
+
+
+7. TÄGLICHE BENUTZUNG
+---------------------
+1) BK TabPad muss am PC laufen (Symbol neben der Uhr). Das ist automatisch
+   so, wenn du "Mit Windows starten" im Menü des Symbols eingeschaltet hast.
+   Sonst das Symbol "BK TabPad" auf dem Desktop doppelklicken.
+2) OBS starten.
+3) Am Tablet die abgelegte App öffnen.
+Zum Beenden: Rechtsklick auf das Symbol neben der Uhr, dann "Beenden".
+Falls das Tablet nach einem Neustart nicht mehr verbindet, hat der PC
+eventuell eine neue Adresse bekommen: Dann im PC-Fenster den neuen QR-Code
+scannen.
+
+AKKU-WARNUNG: Sinkt der Akku des Tablets auf 30 Prozent oder weniger, zeigt
+das Tablet einen dezenten Hinweis "Bitte Ladekabel anschließen", und am PC
+erscheint eine kleine Benachrichtigung. Das klappt nur, wenn der Browser des
+Tablets den Akkustand herausgibt. Im Zahnrad steht, ob das auf deinem
+Gerät möglich ist. Beim iPad ist es nicht möglich.
+
+
+8. PROBLEME UND LÖSUNGEN
+------------------------
+Das Tablet zeigt "Keine Verbindung zum PC":
+- Läuft BK TabPad noch (Symbol neben der Uhr)? Sind PC und Tablet im
+  selben WLAN?
+- Gästenetze trennen Geräte oft voneinander. Das normale WLAN nutzen.
+- Firewall: In Windows nach "Firewall" suchen, "App durch die Windows
+  Defender Firewall zulassen", dort "node.exe" oder "BK TabPad" für
+  "Privat" anhaken.
+- Neuen QR-Code scannen (die PC-Adresse kann sich geändert haben).
+
+Das Symbol erscheint nicht oder das Programm beendet sich sofort:
+- Rechtsklick auf das Symbol, "Protokoll anzeigen". Die Datei steht auch
+  unter  %APPDATA%\BKTabPad\log.txt  . Schicke sie bei Fragen mit.
+- Oft ist der Grund, dass BK TabPad schon läuft oder der Port 8765 von
+  einem anderen Programm benutzt wird.
+- Erscheint die Meldung, dass die Programmdateien verändert wurden: BK
+  TabPad neu installieren, am besten über die offiziellen Links.
+
+Der OBS-Test sagt "nicht erreichbar":
+- Läuft OBS? Ist der WebSocket-Server aktiviert (Schritt 3)?
+- Stimmen Port und Passwort?
+
+Eine Taste wechselt die Szene nicht:
+- Der Name im Feld "Wert" muss genau mit dem OBS-Namen übereinstimmen.
+
+Der QR-Code wird nicht erkannt:
+- Den Link darunter im Tablet-Browser öffnen.
+
+
+9. UPDATE UND DEINSTALLIEREN
+----------------------------
+Update: Die neue Setup-Datei doppelklicken. Mehr ist nicht nötig. Ein
+laufendes BK TabPad wird dabei automatisch beendet, die alte Version wird
+ersetzt, und Tasten, Seiten und Icons bleiben erhalten.
+
+Deinstallieren (alles auf einmal):
+Variante A: Windows-Startmenü öffnen, "BK TabPad deinstallieren" eingeben
+            oder anklicken.
+Variante B: Windows-Einstellungen, Apps, Installierte Apps, "BK TabPad",
+            Deinstallieren.
+Am Ende fragt das Programm, ob auch deine Tasten, Seiten und eigenen Bilder
+gelöscht werden sollen. "Ja" entfernt alles, "Nein" behält sie für eine
+spätere Neuinstallation.
+Entfernt werden das Programm, das Desktop-Symbol, die Startmenü-Einträge
+und der automatische Start. Eine Regel in der Windows-Firewall kann
+zurückbleiben. Sie ist harmlos und verweist dann ins Leere.
+
+
+10. WICHTIGE HINWEISE
+---------------------
+- Der Link und der QR-Code sind wie ein Schlüssel für dein WLAN. Zeige sie
+  nicht im Stream und poste sie nirgends.
+- Die Taste "Live" startet wirklich deinen Stream. Bei der Beispielbelegung
+  deshalb vorsichtig sein.
+- Das Programm läuft im eigenen Heimnetz und sendet keine Daten an den
+  Entwickler. Ins Internet geht es nur für Twitch, den Fernzugriff (wenn
+  eingeschaltet) und die Update-Prüfung bei GitHub.
+- BK TabPad ist Open Source (GNU AGPL-3.0 mit Zusatzbedingungen, siehe
+  "LIZENZ.txt" im Programmordner). Kostenlos für dich und deine Streams.
+  Der Quelltext liegt auf https://github.com/BlackKrocko/bk-tabpad.
+  Veränderte Fassungen brauchen einen anderen Namen; Maskottchen und
+  BK-Grafiken sind nicht freigegeben.
+- BK TabPad: Made by BlackKrocko. Mehr von mir: Twitch twitch.tv/blackkrocko,
+  YouTube youtube.com/@Blackkrocko, Discord discord.gg/a5kaGDQ7nc Die Versionsnummer steht unten rechts auf
+  dem Tablet und im PC-Fenster.
+- Das ist eine frühe Testversion. Über Rückmeldungen und Fehlermeldungen
+  (gern mit Screenshot) freuen wir uns.
+
+
+MOD-ZUGANG (neu in 1.0)
+Dein Mod bekommt ein eigenes, eingeschraenktes Deck auf seinem Geraet.
+1. Im PC-Fenster (localhost:8765/pc) unter "Mod-Zugang" einschalten. Dort stehen Link und QR-Code fuer den Mod.
+2. Am Tablet im Bearbeiten-Modus eine Taste oeffnen und "Mod darf diese Taste nutzen" anschalten. Bei Lautstaerke-Reglern und Pegel-Widgets gibt es denselben Schalter.
+3. Der Mod sieht nur diese Tasten und Widgets. Er kann nichts bearbeiten, keine Einstellungen aendern und keine anderen Tasten ausloesen. Das prueft der PC, nicht nur die Oberflaeche.
+"Programm starten", "Text einfuegen", "Chat-Nachricht senden" und "Ankuendigung senden" sind fuer Mods immer gesperrt, ebenso Panik-Tasten mit einem dieser Schritte.
+Der Mod sieht das Deck, das du zuletzt am Tablet bearbeitet hast. "Neuen Link erzeugen" macht den alten Link ungueltig.
+Wichtig: Der Link gilt wie ein Schluessel. Gib ihn nur Leuten, denen du vertraust.
+
+LAUTSTAERKE FEIN EINSTELLEN
+Unter jedem Lautstaerke-Regler gibt es jetzt "-" und "+". Jeder Tipp aendert um 1 Prozent. Praktisch bei zittrigen Haenden.
+
+MOD AM HANDY
+Der Mod bekommt automatisch eine eigene, grosse Ansicht: Seine freigegebenen Tasten stehen dicht untereinander, die Regler darunter ueber die volle Breite. Mit der Lupe oben rechts stellt er selbst ein, wie gross die Tasten sind (2 bis 5 pro Reihe). Die Wahl merkt sich sein Geraet.
+Mit dem Pfeil-Knopf daneben ordnet der Mod seine Felder selbst an: erst ein Feld antippen, dann das Feld, mit dem es den Platz tauschen soll. Das geht auch mit den Reglern. "Fertig" beendet das Anordnen. Die Anordnung gilt nur auf seinem Geraet. An den Tasten selbst kann er nichts aendern.
+
+
+SICHERHEIT BEIM MOD-ZUGANG
+- Freigabe: Der Link allein reicht nicht. Der Mod traegt seinen Namen ein und fragt an. Du bekommst die Anfrage oben am Tablet und im PC-Fenster und tippst "Erlauben" oder "Ablehnen". Die Freigabe gilt nur fuer dieses eine Geraet.
+- Ablauf: 5 Minuten nach Stream-Ende verfallen alle Freigaben. Der Mod sieht "Stream beendet" und fragt beim naechsten Stream mit demselben Link neu an.
+- Uebersicht: Am Tablet unter Zahnrad > "Mods" siehst du, wer verbunden ist, kannst einzelne Mods trennen und das Protokoll lesen. Dasselbe gibt es im PC-Fenster.
+- Protokoll: Jede Mod-Aktion wird mit Uhrzeit und Name festgehalten, auch in der Datei mod-protokoll.txt im Ordner %APPDATA%\BKTabPad.
+- Tempolimit: Ein Mod kann hoechstens 6 Tasten in 3 Sekunden ausloesen.
+- Not-Aus: Unter Zahnrad > "Mods" oder als eigene Taste (Aktion "Mods: Alle trennen (Not-Aus)") trennst du sofort alle Mods und schaltest den Zugang ab. Wieder einschalten geht im PC-Fenster.
+- Fehlversuche: Wer zehnmal mit falschem Schluessel anklopft, wird 15 Minuten gesperrt.
+
+
+FERNZUGRIFF UEBERS INTERNET (neu in 1.0)
+Damit erreicht dein Mod sein Deck von zu Hause oder ueber mobile Daten.
+1. Im PC-Fenster unter "Fernzugriff uebers Internet" einschalten. Nach einigen Sekunden erscheinen Adresse, Link und QR-Code.
+2. Den "Mod-Link fuer unterwegs" an deinen Mod schicken. Er fragt wie gewohnt um Freigabe.
+Gut zu wissen:
+- Kostenloser Tunnel: laeuft ueber Cloudflare, ohne Konto, verschluesselt (HTTPS). Die Adresse ist bei jedem Einschalten neu. Der Dienst ist laut Cloudflare zum Testen gedacht und hat keine Garantie, dass er immer laeuft.
+- Der Fernzugriff ist nach jedem Programmstart aus. Du schaltest ihn bewusst ein.
+- Von aussen ist nur der Mod-Zugang erreichbar. Dein eigenes Deck gibst du mit dem Haken "Auch mein eigenes Deck von aussen erlauben" frei. Das PC-Fenster ist von aussen nie erreichbar.
+- Audio-Pegel (die zappelnden Balken) werden ueber den kostenlosen Tunnel nicht angezeigt. Regler, Stumm und Tasten funktionieren.
+- Eigener Server / VPS: Fuer Fortgeschrittene. Du leitest eine eigene HTTPS-Adresse auf Port 8766 dieses PCs weiter und traegst sie im PC-Fenster ein.
+
+
+NACHRICHTEN VOM MOD AUFS DECK
+Ein freigegebener Mod kann dir kurze Nachrichten schicken (hoechstens 120 Zeichen). Unten in seinem Deck hat er ein Textfeld und fertige Saetze wie "Mikro zu leise". Sprechen statt tippen geht ueber die Mikrofon-Taste seiner Handy-Tastatur.
+Die Nachricht erscheint oben auf deinem Deck und bleibt stehen, bis du "OK" tippst. Sie ist nur fuer dich sichtbar, nicht im Stream und nicht im Twitch-Chat.
+Hoechstens 3 Nachrichten in 20 Sekunden. Jede Nachricht steht im Protokoll. Abschalten: Zahnrad > "Mods" > Haken bei "Mods duerfen mir kurze Nachrichten aufs Deck schicken" entfernen.
+
+Antworten: Unter jeder Nachricht stehen deine Schnellantworten (z. B. Ja, Nein, Timeout, Bann). Ein Tipp schickt die Antwort an den Mod und schliesst die Nachricht. Das Kreuz schliesst ohne Antwort; der Mod sieht dann "Gelesen".
+Eigene Texte: Unter Zahnrad > "Mods" legst du die Schnellnachrichten fuer Mods und deine Schnellantworten selbst fest (je hoechstens 8, eine pro Zeile).
+
+FIRE-TABLET BLEIBT NICHT WACH?
+Auf manchen Fire-Tablets schaltet sich der Bildschirm trotz "Bildschirm an lassen" ab. Dann hilft eine Einstellung im Tablet, solange es am Ladekabel haengt:
+1. Einstellungen > Geraeteoptionen > "Ueber das Fire-Tablet".
+2. Siebenmal schnell auf "Seriennummer" tippen.
+3. Einen Schritt zurueck, dann "Entwickleroptionen" oeffnen.
+4. "Aktiv lassen" einschalten. Sonst dort nichts veraendern.
+Der Bildschirm bleibt dann an, solange das Tablet laedt. Die Menuenamen koennen je nach Fire-OS-Version leicht abweichen.
+
+EINRICHTUNGSASSISTENT (neu in 1.0)
+Beim allerersten Start fuehrt dich das PC-Fenster in drei Schritten durch die Einrichtung: OBS verbinden, Tablet verbinden, Starter-Deck. Du kannst ihn ueberspringen und spaeter im PC-Fenster unter "Sicherung" noch einmal aufrufen.
+
+SICHERUNG (neu in 1.0)
+Im PC-Fenster unter "Sicherung" laedst du eine Datei mit deinen Decks, Profilen, Icons, Sounds und Mod-Texten herunter. Mit "Sicherung einspielen" holst du sie zurueck, zum Beispiel nach einer Neuinstallation oder auf einem neuen PC.
+Nicht enthalten sind die Schluessel der Links und das OBS-Passwort. Auf einem neuen PC verbindest du Tablet und OBS deshalb neu.
+Einspielen ersetzt dein aktuelles Deck sowie gleichnamige Profile, Icons und Sounds. Sind deine Sounds zusammen sehr gross (ueber etwa 45 MB), bleiben sie aus der Sicherung draussen; kopiere sie dann von Hand aus dem Sounds-Ordner.
+
+
+NEU IN 1.0: SICHERHEIT IM STREAM
+- Mikrofon-Warnung: Bist du live oder nimmst auf und dein Mikrofon ist stumm, pulsiert der Rand rot und unten erscheint eine Warnung mit "Laut schalten". In Pausen-Szenen (Starting Soon, Intro, Gleich zurueck, Outro) kommt keine Warnung. "Ist Absicht" blendet sie aus, bis du die Szene wechselst. Abschalten und Mikrofon waehlen: Zahnrad.
+- Verbindung weg: Erreicht das Tablet den PC nicht mehr, erscheint unten eine Meldung, die Tasten sind gesperrt, und die App verbindet sich von selbst neu.
+- Bearbeiten sperren: Das Schloss oben sperrt den Bearbeiten-Modus. Zum Entsperren zweimal tippen. Gilt pro Geraet.
+
+NEU IN 1.0: KOMFORT
+- Goldener Moment: Neue Aktion. Ein Tipp sichert den Replay-Puffer (wenn er laeuft), setzt eine Kapitelmarke (wenn eine Aufnahme laeuft) und schreibt eine Zeile mit Uhrzeit, Stream- und Aufnahmezeit, Szene und deiner Notiz in die Datei Highlights.txt im Aufnahme-Ordner von OBS. Als "Wert" traegst du die Notiz ein. Auch fuer Mods freigebbar.
+- Seite passend zur Szene: Im Zahnrad stellst du pro Seite ein, bei welcher OBS-Szene sie sich von selbst oeffnet.
+- Duplizieren: Beim Bearbeiten einer Taste legt "Duplizieren" eine Kopie auf das naechste freie Feld.
+- Jetzt testen: Beim Bearbeiten loest "Jetzt testen" die Aktion sofort aus, auch Panik-Tasten, ohne vorher zu speichern.
+
+
+NEU IN 1.0: LIVE-TAFEL
+Mit der Aktion "Live-Tafel oeffnen" malst du am Tablet, und es erscheint live im Stream: sechs feste Farben plus freie Farbwahl ueber das Regenbogen-Feld, drei Strichstaerken, Radierer, "Zurueck" und "Alles loeschen".
+Einmalig in OBS einrichten: Quellen > Plus > Browser. Als URL die Adresse aus dem PC-Fenster unter "Live-Tafel" eintragen (http://localhost:8765/board), Breite und Hoehe wie deine Leinwand (meist 1920 und 1080). Die Quelle in jeder Szene ganz nach oben legen, in der die Tafel sichtbar sein soll.
+Sichtbarkeit: Die Tafel ist im Stream nur zu sehen, solange das Zeichenfeld am Tablet offen ist. "Schliessen" blendet sie aus. Mit "Im Stream lassen" bleibt die Zeichnung nach dem Schliessen sichtbar. Faellt das Tablet aus, blendet sie sich nach etwa 20 Sekunden von selbst aus.
+Eigene Tafel-Szene: Traegst du bei der Taste eine Szene ein, wechselt OBS beim Oeffnen in diese Szene und beim Schliessen zurueck in die vorherige. Die Browser-Quelle legst du dann nur in diese Szene.
+Vorschau: Der Knopf "Vorschau" zeigt am Tablet ein Standbild deiner Szene hinter der Zeichenflaeche, damit du Dinge einkreisen kannst. Es ist standardmaessig aus, weil es auf alten Tablets grob aussieht und flackern kann.
+Die Zeichnung selbst bleibt gespeichert, bis du sie loeschst oder BK TabPad beendest.
+
+NEU IN 1.0: TELEPROMPTER
+Die Aktion "Teleprompter oeffnen" zeigt einen Lauftext im Vollbild: Start/Pause, Tempo, Schriftgroesse, "Text" zum Bearbeiten. Gibst du die Taste fuer Mods frei, koennen sie den Text aus der Ferne aendern; bei dir aktualisiert er sich nach wenigen Sekunden.
+
+NEU IN 1.0: MEHR FUER TASTEN
+- Uebergang pro Taste: Bei "Szene wechseln" waehlst du einen eigenen Uebergang nur fuer diese Taste. Danach stellt BK TabPad den Uebergang in OBS wieder zurueck.
+- Countdown: Neue Aktion. Wert: Sekunden, optional dahinter die Szene, in die OBS am Ende wechselt. Tippen startet, nochmal tippen bricht ab. Der Countdown laeuft auf dem Geraet, auf dem du ihn startest; es muss dafuer an und auf der Seite bleiben.
+- Zweites Aussehen: Tasten fuer Szene, Stumm, Stream, Aufnahme, virtuelle Kamera, Replay-Puffer und Studio-Modus koennen im aktiven Zustand ein anderes Symbol, eine andere Beschriftung und eine andere Farbe zeigen, zum Beispiel rot mit durchgestrichenem Lautsprecher, wenn stumm.
+
+
+NEU IN 1.0: WEITERE FUNKTIONEN
+- Lautstaerke ueberblenden: Neue Aktion. Gleitet sanft zum Zielwert statt zu springen. Wert: Audioquelle, dann Zielwert und Sekunden, z. B. "20 3" (in 3 Sekunden auf 20 %). Auch als Schritt in der Panik-Taste.
+- Eigener Link pro Mod: Im PC-Fenster unter "Mod-Zugang" legst du fuer jeden Mod einen eigenen Link mit festem Namen an. Im Protokoll siehst du, wer was gedrueckt hat. "Loeschen" entzieht genau diesem Mod den Zugang.
+- Bestaetigung fuer heikle Mod-Tasten: Bei einer fuer Mods freigegebenen Taste gibt es den Haken "Nur mit meiner Bestaetigung". Der Mod fragt dann an, du tippst am Deck auf "Erlauben" oder "Ablehnen". Die Anfrage verfaellt nach 60 Sekunden. Bei Live-Tafel, Teleprompter und Countdown gilt die Erlaubnis auf Zeit: Der Mod tippt nach deinem "Erlauben" noch einmal auf die Taste. Schliesst er die Tafel oder hat er den Teleprompter-Text gesendet, muss er beim naechsten Mal neu fragen.
+- Einzelne Seite weitergeben: Zahnrad > "Nur diese Seite speichern" und "Seite hinzufuegen". Zur Sicherheit werden beim Hinzufuegen Tasten geleert, die am PC etwas ausfuehren (Programm starten, Tastenkuerzel, Text einfuegen, Webseite oeffnen). Mod-Freigaben werden nicht uebernommen.
+- App-Symbol: Zahnrad > "Als App auf den Startbildschirm legen" zeigt, wie du BK TabPad als Symbol ablegst. Danach brauchst du den QR-Code nicht mehr. Im Heimnetz ist das je nach Browser eine Verknuepfung statt einer echten App.
+
+PRUEFSUMME UND VIRENSCAN (fuer die Weitergabe)
+Beim Bauen entsteht im Ordner "Fertig" neben der Setup-Datei die Datei Pruefsumme.txt. Sie enthaelt den SHA-256-Wert der Setup-Datei und den passenden Link zu VirusTotal. Wer die Setup-Datei bekommt, kann damit pruefen, dass sie unveraendert ist.
+
+PC-FENSTER AUFGERAEUMT
+- Jeder Bereich im PC-Fenster laesst sich mit einem Klick auf seine Ueberschrift ein- und ausklappen. Oben gibt es "Alle einklappen" und "Alle ausklappen". Das Fenster merkt sich den Zustand. Der Bereich "Ueber BK TabPad" bleibt immer offen.
+- Benachrichtigungen am PC: Im gleichnamigen Bereich schaltest du die Hinweise neben der Uhr ganz ab oder einzeln fuer Mods, Tablet-Akku und Fehler in Panik-Tasten. Am Tablet erscheinen Mod-Anfragen weiterhin.
+
+NEU IN 1.0: TWITCH-ANBINDUNG
+Verbinden: Im PC-Fenster unter "Twitch verbinden" auf "Mit Twitch verbinden" klicken. Es erscheinen ein Code, ein Link und ein QR-Code. Link oeffnen oder Code scannen, bei Twitch anmelden, pruefen, dass dort derselbe Code steht, und auf "Autorisieren" klicken. Das PC-Fenster merkt das nach ein paar Sekunden von selbst.
+Sicherheit: Die Anmeldung laeuft direkt bei Twitch. BK TabPad sieht dein Passwort nie. Die Zugangsschluessel liegen nur auf deinem PC und sind nicht in der Sicherung enthalten. "Twitch trennen" loescht sie. In Twitch kannst du die Verbindung unter Einstellungen > Verbindungen jederzeit widerrufen.
+Widget "Twitch-Status": Zuschauer, Live-Dauer, Follower, Titel und Kategorie. Aktualisiert sich etwa alle 30 Sekunden.
+Twitch-Tasten (Gruppe "Twitch"):
+- Chat-Nachricht senden, Ankuendigung senden
+- Marker setzen, Clip erstellen (der Link landet in Twitch-Clips.txt im Ordner %APPDATA%\BKTabPad)
+- Werbung starten (30 bis 180 Sekunden, nur Affiliates und Partner)
+- Titel aendern, Kategorie aendern
+- Shoutout und Timeout (Name frei eintippen oder aus dem Chat antippen, Dauer 1 bis 60 Minuten, optional mit Grund)
+- Chat-Modus umschalten (Nur Emotes, Nur Follower, Nur Abonnenten, Langsamer Modus), Chat leeren
+Twitch-Tasten funktionieren auch, wenn OBS nicht laeuft. Marker, Werbung und Shoutout gehen nur, waehrend du live bist. "Goldener Moment" setzt zusaetzlich einen Twitch-Marker, wenn Twitch verbunden ist.
+Alle Twitch-Tasten lassen sich fuer Mods freigeben, auch mit "Nur mit meiner Bestaetigung".
+
+NEU IN 1.0: MEHR TWITCH
+Wichtig: Fuer Spoiler-Schild und Raid braucht BK TabPad zwei weitere Berechtigungen. Das PC-Fenster zeigt dann einen Hinweis: einmal "Twitch trennen" und neu verbinden.
+- Widget "Twitch-Ereignisse": neue Follower, Subs, Geschenk-Subs, Bits, Raids, Stammgaeste und Hype-Momente. Bei einem Raid gibt es den Knopf "Shoutout". Follower erscheinen mit bis zu 30 Sekunden Verzoegerung.
+- Hype-Detektor: Wird dein Chat ploetzlich viel schneller als sonst, erscheint oben am Tablet "Hype im Chat erkannt. Clip speichern?". "Speichern" loest Goldener Moment und einen Twitch-Clip aus. Empfindlichkeit und "automatisch speichern" stellst du im PC-Fenster ein. Nach einem Hype wartet er 2 Minuten.
+- Stammgast-Radar: Schreibt ein Stammgast (Standard: ab 3 Streams mit Chat-Nachricht) oder ein Freund aus deiner Liste im Stream das erste Mal, erscheint ein Hinweis mit "zuletzt vor X Tagen". Die Liste liegt nur auf deinem PC (stammgaeste.json im Ordner %APPDATA%\BKTabPad). Gezaehlt wird nur, waehrend du live bist, und nur wer schreibt.
+- Spoiler-Schild: Neue Aktion. Als Wert die Begriffe mit Komma. Ein Tipp traegt sie bei Twitch als blockierte Begriffe ein, Nachrichten damit erscheinen gar nicht. Nochmal tippen nimmt sie wieder heraus. Begriffe, die du schon selbst blockiert hattest, bleiben unberuehrt. Fuer dich und deine Mods gilt die Sperre nicht.
+- Raid starten mit Ampel: Neue Aktion mit dem Kanalnamen als Wert. Der Rand der Taste zeigt die Ampel: Gruen live und Chat offen, Gelb live mit eingeschraenktem Chat, Rot offline. Beim Tippen siehst du Zuschauer, Laufzeit und Chat-Modus und bestaetigst den Raid. Dazu die Aktion "Raid abbrechen".
+- Stream-Report: Etwa eine Minute nach Stream-Ende entsteht eine Uebersicht mit Goldenen Momenten, Clips, Hype-Momenten, Markern, Raids (mit Hinweis, wenn noch kein Shoutout gegeben wurde), neuen Followern, Subs, Bits und Stammgaesten. Sie liegt im Aufnahme-Ordner von OBS unter "Stream-Reports". Im PC-Fenster: "Letzten Stream-Report oeffnen".
+
+NEU IN 1.0: KANALPUNKTE, SCHUTZMODUS, WERBE-TIMER
+Wichtig: Diese Funktionen brauchen weitere Twitch-Berechtigungen. Zeigt das PC-Fenster den Hinweis, einmal "Twitch trennen" und neu verbinden. Danach sind alle Berechtigungen fuer Version 1.0 da.
+- Kanalpunkte-Warteschlange: Im PC-Fenster unter "Twitch verbinden" legst du Belohnungen an (Titel, Kosten, optional Text vom Zuschauer) und verknuepfst sie mit einer Taste aus deinem Deck, zum Beispiel einem Sound. Modus "Warteschlange": Einloesungen warten im Widget "Kanalpunkte-Warteschlange", bis du oder dein Mod "Ausloesen" tippt. "X" gibt die Punkte zurueck. Modus "Sofort ausloesen": BK TabPad drueckt die Taste direkt.
+  Twitch erlaubt BK TabPad nur, eigene Belohnungen zu steuern. Belohnungen, die du direkt bei Twitch angelegt hast, bleiben, wie sie sind. Kanalpunkte gibt es nur fuer Affiliates und Partner.
+  Fuer Mods: Das Widget "Kanalpunkte-Warteschlange" mit "Mod darf dieses Widget nutzen" freigeben. Der Mod kann dann ausloesen und zurueckgeben, auch wenn die verknuepfte Taste selbst nicht fuer ihn freigegeben ist.
+  Tasten: "Kanalpunkte: Naechste ausloesen" und "Kanalpunkte: Belohnungen pausieren an/aus" (zum Beispiel waehrend eines Story-Dialogs).
+- Schutzmodus: "Twitch: Schutzmodus an/aus" schaltet den Schutzmodus von Twitch gegen Hass-Raids. "Twitch: Schutzmodus einschalten" schaltet nur ein und ist als Schritt fuer die Panik-Taste gedacht. Welche Regeln im Schutzmodus gelten, stellst du bei Twitch ein.
+- Werbe-Timer: Widget mit Countdown bis zur naechsten automatischen Werbung und Knopf "+5 Min. verschieben". Eine Minute vorher erscheint ein Hinweis in den Twitch-Ereignissen. Dazu die Taste "Twitch: Werbung verschieben".
+
+MUSIK AUTOMATISCH LEISER BEI ALERTS
+Das kann OBS selbst: In der Alert-Browserquelle "Audio ueber OBS steuern" anhaken. Dann bei der Musik-Quelle unter Filter einen "Kompressor" hinzufuegen und als "Sidechain/Ducking-Quelle" die Alert-Quelle waehlen. Startwerte: Verhaeltnis 20:1, Schwellenwert -40 dB, Angriff 10 ms, Freigabe 600 ms. Die Anleitung steht auch im PC-Fenster unter "Sounds".
+
+AKTION WAEHLEN IN ZWEI SCHRITTEN
+Beim Bearbeiten einer Taste waehlst du zuerst den Bereich (zum Beispiel "Audio" oder "Twitch: Schutz") und daneben die Aktion aus diesem Bereich. Die Twitch-Aktionen sind in Chat, Stream und Kanal, Schutz und Kanalpunkte aufgeteilt.
+
+
+SICHERHEIT: GERAETE KOPPELN (neu in 1.0)
+- Ein neues Geraet kommt nur mit einem 6-stelligen Kopplungscode hinein. Fragt ein Mod an, siehst du den Code oben am Tablet (und im Hinweis am PC). Du sagst ihn deinem Mod, am besten im Discord-Sprachkanal oder per Privatnachricht. Er tippt ihn ein, fertig.
+- Gibt jemand seinen Link weiter, kommt der Fremde ohne diesen Code nicht hinein, auch wenn bei dir der Name deines Mods steht. Kennst du eine Anfrage nicht, tippe auf "Ablehnen".
+- Nach 5 falschen Codes wird die Anfrage abgelehnt, und du bekommst einen Hinweis.
+- Gekoppelte Geraete erkennt BK TabPad wieder. Beim naechsten Stream tippst du dann nur noch auf "Erlauben".
+- Im PC-Fenster siehst du bei jedem Mod-Link, welche Geraete gekoppelt sind. "Kopplung aufheben" trennt sie, danach braucht der Mod wieder einen Code. "Loeschen" entfernt den Link ganz.
+- Sobald du den ersten eigenen Link pro Mod anlegst, wird der allgemeine Mod-Link gesperrt. Du kannst ihn im PC-Fenster wieder erlauben, sicherer ist es ohne.
+- Jede Freigabe endet spaetestens nach 12 Stunden, auch ohne Stream.
+
+SICHERHEIT: WICHTIGE REGELN
+- Der Tablet-Link ist wie ein Passwort. Nutze BK TabPad nur im eigenen, vertrauenswuerdigen WLAN, nicht in oeffentlichen oder fremden WLANs. Im Heimnetz ist die Verbindung unverschluesselt, ueber den Fernzugriff verschluesselt.
+- Zeige QR-Codes, Links und das PC-Fenster nie im Stream.
+- Fragt die Windows-Firewall beim ersten Start nach dem Zugriff: "Private Netzwerke" angekreuzt lassen, "Oeffentliche Netzwerke" NICHT. So ist BK TabPad nur in deinem Heimnetz erreichbar.
+- Beim Fernzugriff gibt es eine zusaetzliche Bremse: Nach 50 falschen Zugriffsversuchen in 10 Minuten nimmt BK TabPad 15 Minuten lang keine falschen Schluessel mehr an. Gueltige Links (deiner und die deiner Mods) funktionieren weiter.
+- Ist ein Link doch sichtbar geworden: Im PC-Fenster unter "1. Tablet verbinden" auf "Neuen Tablet-Link erzeugen" klicken. Danach alle Tablets neu verbinden. Fuer Mod-Links: Link loeschen und neu anlegen.
+- Fernzugriff nur einschalten, wenn ein Mod ihn braucht, und "eigenes Deck von aussen" nur bei Bedarf.
+- Fremde Layouts und Sicherungen: Enthalten sie Tasten, die am PC etwas ausfuehren (Programm starten, Tastenkuerzel, Text einfuegen, Webseite oeffnen), zeigt BK TabPad sie vorher an. Leere sie, wenn die Datei nicht von dir stammt.
+- "Programm starten" braucht den vollstaendigen Pfad zur Datei. Programm-Optionen dahinter sind aus Sicherheitsgruenden nicht moeglich.
+- BK TabPad nimmt nur Anfragen von seiner eigenen Seite an. Eine fremde Webseite, die du im Browser offen hast, kann BK TabPad nicht fernsteuern.
+- Die Datei Pruefsumme.txt im Ordner "Fertig" nennt auch die Pruefsummen der mitgelieferten Programme Node.js und cloudflared.
+
+
+BILDSCHIRM GEHT AUS (ANDROID, SAMSUNG, FIRE, IPAD)
+--------------------------------------------------
+Empfohlen für alle Android- und Fire-Tablets: Tablet beim Streamen ans LADEKABEL und in den Entwickler-
+optionen "Aktiv lassen" einschalten. Das funktioniert NUR mit Ladekabel, dann aber zuverlässig.
+
+So schaltest du die Entwickleroptionen frei (einmalig):
+- Samsung: Einstellungen > Tablet-Info > Softwareinformationen > 7x schnell auf "Buildnummer" tippen.
+- Andere Android-Tablets: Einstellungen > Über das Tablet > 7x schnell auf "Buildnummer" tippen.
+- Fire-Tablet: Einstellungen > Gerätoptionen > Info zum Fire-Tablet > 7x schnell auf "Seriennummer" tippen.
+Es erscheint "Entwicklermodus aktiviert". Danach: Einstellungen > Entwickleroptionen > "Aktiv lassen" einschalten
+(Fire: Einstellungen > Gerätoptionen > Entwickleroptionen).
+
+Ohne Ladekabel:
+1. Energiesparmodus des Tablets ausschalten, das reicht oft schon.
+2. Wenn nicht: BK TabPad in Chrome öffnen, chrome://flags/#unsafely-treat-insecure-origin-as-secure aufrufen,
+   dort die Adresse deines PCs eintragen (z. B. http://192.168.178.67:8765), Enabled, Neu starten.
+iPad: Einstellungen > Anzeige & Helligkeit > Automatische Sperre > Nie.
+BK TabPad hilft dabei auch selbst: Einstellungen (Zahnrad) > "Bildschirm geht trotzdem aus?".
+
+Warnung vor dem Ausgehen: Unter Einstellungen (Zahnrad) > "Warnung, bevor der Bildschirm ausgeht" stellst du
+denselben Wert ein wie den Bildschirm-Timeout deines Tablets (der Browser kann ihn nicht selbst auslesen).
+Kurz vorher (bei 30 Minuten 2 Minuten vorher) blinkt oben eine rote Leiste und das Tablet vibriert.
+Ein Tipp auf die Leiste setzt die Zeit zurück. Standard: aus.
+
+WER IST VERBUNDEN?
+------------------
+Oben am Tablet neben "OBS verbunden" zeigt der Knopf mit dem 👥, wie viele deiner eigenen Geräte gerade
+verbunden sind, und mit 🛡, wie viele Mods aktiv bzw. freigegeben sind (z. B. "👥 2 · 🛡 1/2").
+Ein Tipp darauf zeigt die Liste: deine Geräte mit Gerätetyp und Adresse (das Gerät, das du gerade in der
+Hand hältst, ist markiert) und alle freigegebenen Mods. Jeden Mod kannst du dort direkt trennen.
+Siehst du ein eigenes Gerät, das du nicht kennst, erzeuge im PC-Fenster einen neuen Tablet-Link.
+
+TWITCH-TASTEN MIT TEXT: BEIM DRÜCKEN NACHFRAGEN
+-----------------------------------------------
+Bei Chat-Nachricht, Ankündigung, Titel, Kategorie, Shoutout, Raid, Timeout und Marker kannst du im
+Tasten-Editor "Beim Drücken nachfragen" einschalten (Standard: an, beim Marker aus). Dann öffnet sich beim
+Drücken ein Fenster, der Text aus der Taste ist schon eingetragen und lässt sich frei ändern. Bei Timeout
+und Shoutout siehst du die Namen, die zuletzt im Chat geschrieben haben, zum Antippen. Beim Timeout wählst
+du die Dauer von 1 bis 60 Minuten und auf Wunsch einen Grund.
+Mods: Mit einer freigegebenen Timeout-Taste dürfen sie Namen und Dauer frei wählen (mit "Nur mit
+Bestätigung" siehst du vorher, wen und wie lange). Alle anderen Tasten senden für Mods immer den festen Text.
+
+PC-TASTEN FREIGEBEN
+-------------------
+Tasten, die ein Programm starten, Tastenkürzel senden oder Text eintippen, steuern deinen PC direkt.
+Legst du so eine Taste neu an (oder importierst ein Layout damit), funktioniert sie erst, wenn du sie
+einmal im PC-Fenster unter "PC-Tasten freigeben" bestätigst. Ändert sich das Programm oder der Text,
+musst du neu bestätigen. Über den Fernzugriff funktionieren diese Tasten nie, nur im Heimnetz.
+So kann niemand mit einem geklauten Tablet-Link heimlich Programme auf deinem PC starten.
+Tasten, die es vor dem Update schon gab, bleiben automatisch freigegeben.
+
+MOD-KOPPLUNG: SCHUTZ VOR RATEN
+------------------------------
+Der Kopplungscode hat 6 Ziffern. Werden für einen Mod-Link 10 falsche Codes in einer Stunde eingegeben,
+sperrt BK TabPad diesen Link automatisch: Ein persönlicher Link bekommt einen neuen Schlüssel (dem Mod
+den neuen Link schicken), der allgemeine Link wird ausgeschaltet. Du bekommst dazu einen Hinweis am PC.
+
+STREAMER-MODUS
+--------------
+Wie bei Discord: Solange OBS läuft, verdeckt das PC-Fenster alle Links und QR-Codes
+(Tablet-Link, Mod-Links, Fernzugriff, Live-Tafel). So landen sie nicht aus Versehen im Stream.
+Zum Anzeigen klickst du auf das verdeckte Feld. Nach 30 Sekunden wird es wieder verdeckt.
+"Link kopieren" funktioniert auch verdeckt. Auch der Kopplungscode für Mods wird dann in den
+PC-Hinweisen weggelassen und am Tablet verdeckt (antippen zum Anzeigen).
+Ein- und ausschalten: PC-Fenster, Abschnitt "Streamer-Modus". Standard: eingeschaltet.
+
+VERSCHLÜSSELTE ZUGANGSDATEN
+---------------------------
+Das OBS-Passwort und die Twitch-Schlüssel speichert BK TabPad verschlüsselt (Windows-Datenschutz).
+Nur dein Windows-Konto auf diesem PC kann sie lesen. Wird die Datei kopiert, ist sie anderswo nutzlos.
+Ziehst du auf einen neuen PC um, musst du das OBS-Passwort neu eingeben und Twitch neu verbinden.
+Wichtig: Gegen Schadsoftware auf deinem eigenen PC hilft keine Verschlüsselung. Halte Windows und
+deinen Virenschutz aktuell und schütze dein Windows-Konto mit einem Passwort.
+
+ENTFERNEN (DEINSTALLIEREN)
+--------------------------
+Normal: Startmenü > BK TabPad > "BK TabPad deinstallieren" oder Windows-Einstellungen > Apps.
+Klappt das nicht (z. B. Meldung "Bei der Deinstallation ist ein Fehler aufgetreten" oder
+"Smart App Control hat eine App blockiert"): Rechtsklick auf das BK-TabPad-Symbol neben der Uhr >
+"BK TabPad entfernen ...". Das entfernt Programm, Verknüpfungen, Autostart und den Eintrag in der
+Programmliste. Auf Wunsch auch deine Tasten und Einstellungen.
+
+Von Hand entfernen (falls BK TabPad gar nicht mehr startet):
+1. Diese Ordner löschen (Pfad in die Adresszeile des Explorers kopieren):
+   %LOCALAPPDATA%\Programs\BK TabPad   (das Programm)
+   %APPDATA%\BKTabPad                   (deine Tasten und Einstellungen, nur wenn du sie nicht mehr brauchst)
+2. Die Verknüpfungen auf dem Desktop und im Startmenü löschen.
+3. Windows-Einstellungen > Apps > BK TabPad > Deinstallieren. Bei der Fehlermeldung "Ja" wählen,
+   dann verschwindet der Eintrag aus der Liste.
+
+SMART APP CONTROL (WINDOWS 11)
+------------------------------
+Auf manchen Windows-11-PCs ist "Smart App Control" eingeschaltet. Diese Schutzfunktion blockiert
+Programme ohne digitale Signatur, und BK TabPad ist (noch) nicht signiert. Dann kann Windows die
+Installation, den Start oder die Deinstallation blockieren, ohne "Trotzdem ausführen" anzubieten.
+Nachsehen: Windows-Sicherheit > App- & Browsersteuerung > Smart App Control.
+Ich empfehle nicht, Smart App Control nur für BK TabPad auszuschalten, weil es den Schutz des ganzen
+PCs betrifft. Zum Entfernen siehe "ENTFERNEN" oben.
+
+UPDATES
+-------
+BK TabPad fragt beim Start und danach alle 6 Stunden bei GitHub nach, ob es eine neue Version gibt.
+Dabei wird nichts über dich mitgeschickt. Es wird auch nie etwas automatisch heruntergeladen oder installiert.
+Gibt es eine neue Version, erscheint beim Öffnen am PC und auf deinem Tablet einmal ein Hinweis
+(Sicherheit, Komfort oder Neue Funktionen). Mit "Ja" kommst du zur GitHub-Seite, mit "Nein" schließt du ihn.
+Lade neue Versionen nur von dieser GitHub-Seite herunter und vergleiche die Prüfsumme.
+Bei Sicherheitsupdates solltest du immer aktualisieren. Wer eine veraltete Version weiter nutzt, tut das auf eigenes Risiko.

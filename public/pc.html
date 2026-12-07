@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BK TabPad – PC</title>
+<link rel="icon" href="/img/icon.png">
+<style>
+:root{color-scheme:dark;--bg:#14171a;--panel:#1e2327;--line:#323a40;--tx:#eef1f3;--mut:#9aa5ad;--ac:#f2b84b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Trebuchet MS",system-ui,"Segoe UI",sans-serif;padding:24px}
+.w{max-width:760px;margin:0 auto;display:grid;gap:16px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+section>h2{cursor:pointer;user-select:none;display:flex;align-items:center;gap:10px}section>h2::after{content:"▾";margin-left:auto;color:var(--ac);font-size:18px}section.min>h2::after{content:"▸"}section.min>h2{margin-bottom:0}section.min>*:not(h2){display:none!important}
+section.fix>h2{cursor:default}section.fix>h2::after{content:none}
+h1{margin:0;font-size:24px}h2{margin:0 0 10px;font-size:18px}
+.mut{color:var(--mut)}
+input{padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font:inherit}
+button{padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font:inherit;cursor:pointer}
+button.p{background:var(--ac);border-color:var(--ac);color:#1b1405;font-weight:700}
+.r{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}.r input{flex:1;min-width:120px}
+#qr{background:#fff;padding:10px;border-radius:10px;display:inline-block;margin-top:12px}#qr:empty{display:none}
+#drop,#sdrop{border:2px dashed var(--line);border-radius:12px;padding:28px;text-align:center;color:var(--mut)}
+#drop.on,#sdrop.on{border-color:var(--ac);color:var(--tx)}
+#list{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.ico{position:relative}.ico img{width:64px;height:64px;object-fit:contain;background:#000;border-radius:10px;display:block}
+.guide img{max-width:100%;border-radius:8px;border:1px solid var(--line)}.guide p{margin:6px 0 4px}.guide div{margin-bottom:16px}
+.lnk{display:inline-block;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--tx);text-decoration:none}.lnk:hover{border-color:var(--ac)}
+.ico button{position:absolute;top:-7px;right:-7px;padding:0 6px;border-radius:50%}
+body.sm :is(#qr,#url,#mqr,#murl,#tqr,#turl,#toqr,#tourl,#bdu,#twcode,#twqr,#wz input[readonly],div:has(>img[src*="qr"])):not(.rev){filter:blur(16px);cursor:pointer;user-select:none}#smb{display:none;background:#2a2410;border:1px solid var(--ac);border-radius:12px;padding:10px 14px}body.sm #smb{display:block}#upd{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:20px}#upd.on{display:flex}#upd>div{background:var(--panel);border:2px solid var(--ac);border-radius:14px;padding:20px 22px;max-width:480px;width:100%}#upd.sec>div{border-color:#ff5a5a}#upd .k{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--ac);color:#1b1405;font-weight:700;font-size:13px}#upd.sec .k{background:#ff5a5a;color:#fff}#upd ul{margin:8px 0;padding-left:20px}#wz{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:20px}#wz.on{display:flex}
+#wz .c{background:var(--panel,#1c2126);border:1px solid var(--line);border-radius:14px;max-width:560px;width:100%;padding:24px;max-height:92vh;overflow:auto}
+#wz .st{color:var(--ac);font-weight:700;font-size:13px;letter-spacing:.04em}#wz ol{padding-left:20px;margin:8px 0}#wz li{margin:4px 0}
+</style>
+</head>
+<body>
+<div id="wz"><div class="c" id="wzc"></div></div>
+<div class="w">
+  <div><h1>BK TabPad</h1><span class="mut">PC-Programm läuft. Dieses Fenster brauchst du nur zum Einrichten.</span></div>
+
+  <div id="smb">🔒 <b>Streamer-Modus aktiv</b> (OBS läuft): Links und QR-Codes sind verdeckt. Zum Anzeigen anklicken, nach 30 Sekunden wird es wieder verdeckt. „Kopieren“ funktioniert auch verdeckt.</div>
+  <section>
+    <h2>1. Tablet verbinden</h2>
+    <div class="mut">Tablet und PC müssen im selben WLAN sein. Scanne den Code mit der Kamera oder öffne den Link im Tablet-Browser.</div>
+    <div id="qr"></div>
+    <div class="r"><input id="url" readonly><button id="cp">Link kopieren</button></div>
+    <div class="mut" style="margin-top:8px">Der Link ist wie ein Passwort: nur im eigenen WLAN nutzen und nie im Stream zeigen. Ist er doch einmal sichtbar geworden, erzeuge einen neuen. Danach musst du alle Tablets neu verbinden.</div>
+    <div class="r"><button id="ownrg">Neuen Tablet-Link erzeugen (alter Link wird ungültig)</button></div>
+  </section>
+
+  <section>
+    <h2>Mod-Zugang (optional)</h2>
+    <div class="mut">Gib deinem Mod ein eigenes, eingeschränktes Deck. Er sieht nur die Tasten und Regler, die du im Deck mit „Mod darf diese Taste nutzen“ markierst. Stream beenden, Aufnahme beenden und Einstellungen kann er nicht erreichen, außer du gibst genau diese Taste frei. „Programm starten“ und „Text einfügen“ sind für Mods immer gesperrt. Der Mod sieht das Deck, das du zuletzt am Tablet bearbeitet hast.</div>
+    <div class="r" style="margin-top:10px"><button id="mt">Mod-Zugang einschalten</button></div>
+    <div id="mbox" style="display:none">
+      <div id="mqr" style="background:#fff;padding:10px;border-radius:10px;display:inline-block;margin-top:12px"></div>
+      <div class="mut">Dieser allgemeine Code gilt nur im Heimnetz (selbes WLAN). Für Mods von außerhalb schaltest du unten den Fernzugriff ein. Dort und bei den eigenen Links steht dann der Code für unterwegs.</div>
+      <div class="r"><input id="murl" readonly><button id="mcp">Link kopieren</button></div>
+      <div class="r"><button id="mrg">Neuen Link erzeugen (alter Link wird ungültig)</button></div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="mgen" style="width:auto"> Allgemeinen Mod-Link oben erlauben (für mehr Sicherheit aus, sobald du eigene Links pro Mod nutzt)</label>
+      <div class="mut" style="margin-top:14px"><b>Eigene Links pro Mod</b>: Jeder Mod bekommt seinen eigenen Link mit festem Namen. So siehst du im Protokoll, wer was gedrückt hat, und kannst einem einzelnen Mod den Zugang entziehen.</div>
+      <div class="r"><input id="mln" maxlength="20" placeholder="Name des Mods"><button id="mla">Link anlegen</button></div>
+      <div id="mll"></div>
+      <div class="mut" style="margin-top:12px">Neue Geräte koppeln sich nur mit einem 6-stelligen Code, den du am Tablet siehst und deinem Mod selbst sagst. Gibt jemand seinen Link weiter, kommt der Fremde ohne diesen Code nicht hinein. Bekannte Geräte musst du danach nur noch erlauben. Die Freigabe verfällt 5 Minuten nach Stream-Ende. Anfragen erscheinen auch auf deinem Tablet.</div>
+      <div id="mlist" style="margin-top:8px"></div>
+      <details style="margin-top:10px"><summary style="cursor:pointer;color:var(--ac)">Protokoll der Mod-Aktionen</summary><div id="mlog" class="mut" style="margin-top:8px;max-height:200px;overflow:auto"></div></details>
+    </div>
+  </section>
+
+  <section>
+    <h2>Fernzugriff übers Internet (optional)</h2>
+    <div class="mut">Damit erreicht dein Mod sein Deck auch von zu Hause oder über mobile Daten. Die Verbindung ist verschlüsselt (HTTPS). Von außen ist nur erreichbar, was du hier erlaubst; dieses PC-Fenster nie. Der Fernzugriff ist nach jedem Programmstart aus und bekommt beim kostenlosen Tunnel jedes Mal eine neue Adresse.</div>
+    <div class="r" style="margin-top:10px"><select id="tm"><option value="cloudflare">Kostenloser Tunnel (Cloudflare, ohne Konto)</option><option value="custom">Eigener Server / VPS (für Fortgeschrittene)</option></select></div>
+    <div id="tcu" style="display:none"><div class="mut" style="margin-top:8px">Leite auf deinem Server eine HTTPS-Adresse auf diesen PC, Port <b id="tport"></b> (nur 127.0.0.1), weiter, zum Beispiel mit einem SSH-Rückwärtstunnel und einem Reverse-Proxy mit Zertifikat. Trage hier die öffentliche Adresse ein.</div><div class="r"><input id="tcurl" placeholder="https://deck.deine-domain.de"></div></div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="tow" style="width:auto"> Auch mein eigenes Deck von außen erlauben (sonst nur der Mod-Zugang)</label>
+    <div class="r" style="margin-top:10px"><button id="tt">Fernzugriff einschalten</button></div>
+    <div id="tst" class="mut" style="margin-top:8px"></div>
+    <div id="tbox" style="display:none">
+      <div class="mut" style="margin-top:10px"><b>Mod-Link für unterwegs</b> (Mod-Zugang muss eingeschaltet sein):</div>
+      <div id="tqr" style="background:#fff;padding:10px;border-radius:10px;display:inline-block;margin-top:8px"></div>
+      <div class="r"><input id="turl" readonly><button id="tcp">Link kopieren</button></div>
+      <div id="tobox" style="display:none"><div class="mut" style="margin-top:10px"><b>Dein eigenes Deck für unterwegs:</b></div><div id="toqr" style="background:#fff;padding:10px;border-radius:10px;display:inline-block;margin-top:8px"></div><div class="r"><input id="tourl" readonly><button id="tocp">Link kopieren</button></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. OBS verbinden</h2>
+    <div class="mut">Hier änderst du später die Verbindung, zum Beispiel wenn du in OBS ein neues Passwort gesetzt hast.</div>
+    <div class="r"><button id="wzg">Bildanleitung zeigen</button></div>
+    <div class="r"><input id="oh" placeholder="Adresse"><input id="op" placeholder="Port" style="max-width:100px"><input id="ow" type="password" placeholder="Passwort"></div>
+    <div class="r"><button class="p" id="os">Speichern und testen</button><span id="om" class="mut"></span></div>
+    <div class="mut" style="margin-top:8px">Status: <b id="ost">…</b></div>
+  </section>
+
+  <section>
+    <h2>3. Eigene Icons <button id="fo" style="float:right;font-size:13px">Ordner öffnen</button></h2>
+    <div id="drop">Bilder hierher ziehen oder <button id="pick">Dateien wählen</button><input id="file" type="file" accept="image/*" multiple hidden></div>
+    <div class="mut" style="margin-top:8px">Die Bilder werden automatisch quadratisch angepasst (512 × 512, Ränder transparenter Bilder werden abgeschnitten). Auf dem Tablet findest du sie beim Bearbeiten unter „Eigene“. Dort kannst du auch Bilder hinzufügen oder löschen.</div>
+    <div id="list"></div>
+  </section>
+  <section>
+    <h2>4. Sounds <button id="so" style="float:right;font-size:13px">Ordner öffnen</button></h2>
+    <div id="sdrop">Sounds hierher ziehen oder <button id="spick">Dateien wählen</button><input id="sfile" type="file" accept=".mp3,.wav,.m4a,.wma,.aac,audio/*" multiple hidden></div>
+    <div class="mut" style="margin-top:8px">Erlaubt sind mp3, wav, m4a, wma und aac (bis 25 MB). Die Sounds spielen auf diesem PC ab. Auf dem Tablet legst du eine Taste mit der Aktion „Sound abspielen“ an und wählst den Sound aus der Liste.</div>
+    <div id="slist"></div>
+    <details style="margin-top:12px"><summary style="cursor:pointer;color:var(--ac)">Tipp: Musik automatisch leiser, wenn ein Alert kommt</summary><div class="mut" style="margin-top:6px">
+      Das kann OBS selbst, für alle Alerts, auch von Streamlabs oder StreamElements:
+      <ol style="padding-left:20px"><li>In der Alert-Browserquelle den Haken „Audio über OBS steuern“ setzen. Erst dann erscheint sie im Audio-Mixer.</li><li>Im Audio-Mixer bei deiner Musik-Quelle auf die drei Punkte klicken, dann „Filter“.</li><li>Mit dem Plus einen „Kompressor“ hinzufügen.</li><li>Bei „Sidechain/Ducking-Quelle“ deine Alert-Quelle wählen.</li><li>Gute Startwerte: Verhältnis 20:1, Schwellenwert −40 dB, Angriff 10 ms, Freigabe 600 ms. Schwellenwert und Freigabe passt du nach Gehör an.</li></ol>
+      Die Bezeichnungen können je nach OBS-Version leicht abweichen. Sounds von BK TabPad laufen über deinen PC-Lautsprecher und landen damit in Desktop-Audio. Für sie greift dieser Trick nicht.</div></details>
+  </section>
+  <section>
+    <h2>Twitch verbinden (optional)</h2>
+    <div class="mut">Damit zeigt BK TabPad Zuschauer und Follower an und bekommt Twitch-Tasten: Chat-Nachricht, Marker, Clip, Werbung, Titel, Kategorie, Shoutout, Chat-Modus. Die Anmeldung läuft direkt bei Twitch. Dein Passwort sieht BK TabPad nie, und die Schlüssel bleiben auf diesem PC.</div>
+    <div id="twc" style="display:none"><div class="r"><input id="twid" placeholder="Client-ID der Twitch-App"><button id="twids">Speichern</button></div></div>
+    <div id="twst" style="margin-top:10px"></div>
+    <div class="r"><button class="p" id="twgo">Mit Twitch verbinden</button><button id="twoff" style="display:none">Twitch trennen</button></div>
+    <div id="twfl" style="display:none">
+      <ol class="mut" style="padding-left:20px"><li>Öffne den Link am PC oder scanne den Code mit dem Handy.</li><li>Melde dich bei Twitch an, falls nötig, und prüfe, dass dort dieser Code steht.</li><li>Klicke auf „Autorisieren“. Dieses Fenster merkt das nach ein paar Sekunden von selbst.</li></ol>
+      <div style="font-size:30px;font-weight:800;letter-spacing:.12em;margin:6px 0" id="twcode"></div>
+      <div class="r"><a class="lnk" id="twlnk" target="_blank" rel="noopener">Twitch-Seite öffnen</a></div>
+      <div id="twqr" style="background:#fff;padding:10px;border-radius:10px;display:inline-block;margin-top:8px"></div>
+    </div>
+    <div id="twre" style="display:none;margin-top:10px;padding:10px;border:1px solid #f2b84b;border-radius:10px">Für neue Funktionen (Spoiler-Schild, Raid starten) braucht BK TabPad weitere Berechtigungen. Klicke auf „Twitch trennen“ und verbinde danach neu.</div>
+    <div id="twx" style="display:none">
+      <h3 style="margin:16px 0 4px">Hype-Detektor</h3><div class="mut">Erkennt, wenn dein Chat plötzlich viel schneller wird als sonst, und fragt am Tablet, ob ein Clip gespeichert werden soll.</div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="hyOn" style="width:auto"> Hype-Detektor an</label>
+      <div class="r"><label style="margin:0">Empfindlichkeit <select id="hySe"><option value="niedrig">Niedrig (nur großer Hype)</option><option value="mittel">Mittel</option><option value="hoch">Hoch (auch kleiner Hype)</option></select></label></div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="hyAu" style="width:auto"> Automatisch speichern, ohne zu fragen (Goldener Moment und Twitch-Clip)</label>
+      <h3 style="margin:16px 0 4px">Stammgast-Radar</h3><div class="mut">Schreibt ein Stammgast oder Freund seine erste Nachricht im Stream, erscheint ein Hinweis in den Twitch-Ereignissen. BK TabPad merkt sich dafür auf diesem PC, wer wann im Chat war. Die Daten verlassen den PC nicht.</div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="raOn" style="width:auto"> Stammgast-Radar an</label>
+      <div class="r"><label style="margin:0">Als Stammgast gilt, wer in mindestens <input id="raMi" type="number" min="1" max="50" style="width:70px"> Streams geschrieben hat</label></div>
+      <div class="r"><input id="raFr" placeholder="Freunde und Kollegen, immer melden: Twitch-Namen mit Komma"></div>
+      <div class="r"><button id="twsv">Einstellungen speichern</button></div>
+      <h3 style="margin:16px 0 4px">Kanalpunkte-Belohnungen</h3><div class="mut">Belohnungen, die du hier anlegst, kann BK TabPad steuern: Eingelöste warten in der Kanalpunkte-Warteschlange am Tablet, bis du oder dein Mod sie auslöst. Beim Auslösen drückt BK TabPad die verknüpfte Taste. „Zurückgeben“ erstattet die Punkte. Belohnungen, die du direkt bei Twitch angelegt hast, kann BK TabPad nicht steuern, das erlaubt Twitch nicht. Nur für Affiliates und Partner.</div>
+      <div id="rwl" style="margin-top:8px"></div>
+      <div style="border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px"><b>Neue Belohnung</b>
+        <div class="r"><input id="rwT" maxlength="45" placeholder="Titel, z. B. Furz-Sound"><input id="rwC" type="number" min="1" placeholder="Kosten" style="max-width:120px"></div>
+        <div class="r"><input id="rwP" maxlength="200" placeholder="Beschreibung für Zuschauer (optional)"></div>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="rwI" style="width:auto"> Zuschauer muss einen Text eingeben</label>
+        <div class="r"><select id="rwM"><option value="queue">In die Warteschlange (du oder dein Mod löst aus)</option><option value="auto">Sofort auslösen</option></select><select id="rwK"></select></div>
+        <div class="r"><button class="p" id="rwA">Bei Twitch anlegen</button></div><div id="rwE" class="mut"></div></div>
+      <h3 style="margin:16px 0 4px">Stream-Report</h3><div class="mut">Nach jedem Stream entsteht eine Übersicht mit Goldenen Momenten, Clips, Hype-Momenten, Raids, neuen Followern, Subs und Stammgästen. Sie liegt im Aufnahme-Ordner von OBS im Unterordner „Stream-Reports“.</div>
+      <div class="r"><a class="lnk" id="twrp" href="/api/report" target="_blank">Letzten Stream-Report öffnen</a><button id="twrt">Beispiel-Report erzeugen</button></div>
+    </div>
+  </section>
+  <section>
+    <h2>Live-Tafel für OBS</h2>
+    <div class="mut">Mit der Taste „Live-Tafel öffnen“ malst du am Tablet, und es erscheint live im Stream. Dafür fügst du in OBS einmalig eine Browser-Quelle hinzu:</div>
+    <ol class="mut" style="padding-left:20px"><li>In OBS bei „Quellen“ auf das Plus klicken und „Browser“ wählen.</li><li>Diese Adresse bei „URL“ eintragen, Breite und Höhe wie deine Leinwand (meist 1920 und 1080).</li><li>Die Quelle in jeder Szene ganz nach oben legen, in der die Tafel sichtbar sein soll.</li></ol>
+    <div class="r"><input id="bdu" readonly><button id="bdcp">Adresse kopieren</button></div>
+  </section>
+  <section>
+    <h2>Benachrichtigungen am PC</h2>
+    <div class="mut">Die kleinen Hinweise neben der Uhr. Auf dem Tablet erscheinen Mod-Anfragen und Nachrichten weiterhin.</div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="nAll" style="width:auto"> Benachrichtigungen am PC anzeigen</label>
+    <div id="nSub" style="margin-left:26px">
+      <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="nMod" style="width:auto"> Mods: Freigabe-Anfragen, Nachrichten und Tasten-Anfragen</label>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="nBatt" style="width:auto"> Tablet-Akku ist fast leer</label>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="nErr" style="width:auto"> Fehler in einer Panik-Taste</label>
+    </div>
+  </section>
+  <section>
+    <h2>PC-Tasten freigeben</h2>
+    <div class="mut">Tasten, die Programme starten, Tastenkürzel senden oder Text eintippen, steuern deinen PC direkt. Damit niemand mit einem geklauten Tablet-Link so eine Taste unterschieben kann, gibst du jede neue einmal hier frei. Über den Fernzugriff funktionieren sie nie.</div>
+    <div id="dzP" style="margin-top:10px"></div>
+    <details style="margin-top:10px"><summary class="mut" style="cursor:pointer">Bereits freigegeben (<span id="dzN">0</span>)</summary><div id="dzO" style="margin-top:8px"></div></details>
+  </section>
+  <section>
+    <h2>Streamer-Modus</h2>
+    <div class="mut">Wie bei Discord: Solange OBS läuft, werden in diesem Fenster alle Links und QR-Codes verdeckt, damit sie nicht aus Versehen im Stream landen. Auch der Kopplungscode für Mods wird dann in den PC-Hinweisen und am Tablet verdeckt.</div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="smOn" style="width:auto"> Streamer-Modus verwenden (empfohlen)</label>
+  </section>
+  <section>
+    <h2>Sicherung</h2>
+    <div class="mut">Speichert deine Decks, Profile, Icons, Sounds und Mod-Texte in einer Datei, zum Beispiel vor einer Neuinstallation oder für einen PC-Wechsel. Schlüssel und das OBS-Passwort sind nicht enthalten.</div>
+    <div class="r"><a class="lnk" href="/api/backup" download>Sicherung herunterladen</a><button id="rsb">Sicherung einspielen</button><input id="rsf" type="file" accept=".json,application/json" hidden></div>
+    <div id="rsm" class="mut" style="margin-top:8px"></div>
+    <div class="r"><button id="wzb">Einrichtungsassistent noch einmal zeigen</button></div>
+  </section>
+  <section>
+    <h2>Über BK TabPad</h2>
+    <div class="mut">BK TabPad ist kostenlos und von Creator für Creator gemacht. Wenn es dir gefällt, schau gern auf meinen Kanälen vorbei:</div>
+    <div class="r"><a class="lnk" href="https://www.twitch.tv/blackkrocko" target="_blank" rel="noopener">Twitch: blackkrocko</a><a class="lnk" href="https://www.youtube.com/@Blackkrocko" target="_blank" rel="noopener">YouTube: @Blackkrocko</a><a class="lnk" href="https://discord.gg/a5kaGDQ7nc" target="_blank" rel="noopener">Discord-Community</a></div>
+    <div class="mut" style="margin-top:10px;font-size:13px">Idee, Konzept und Tests: BlackKrocko. Programmiert in Zusammenarbeit mit der KI Claude (Anthropic).<br>Kostenlos und ohne Gewähr, Nutzung auf eigenes Risiko. Halte BK TabPad aktuell, besonders bei Sicherheitsupdates.<br>Freie Software unter der GNU AGPL-3.0 mit Zusatzbedingungen. Quelltext: <a href="https://github.com/BlackKrocko/bk-tabpad" target="_blank" rel="noopener">github.com/BlackKrocko/bk-tabpad</a></div>
+  </section>
+  <div class="mut" style="text-align:center;font-size:12px">Made by BlackKrocko · Version <span id="ver"></span></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const J=async(p,b)=>(await fetch(p,b?{method:"POST",body:JSON.stringify(b)}:{})).json();
+
+async function init(){
+  const i=await J("/api/info");
+  $("#url").value=i.url;
+  $("#qr").innerHTML='<img src="/api/qr" width="220" height="220" alt="QR-Code">';
+  $("#oh").value=i.obs.host;$("#op").value=i.obs.port;$("#ow").value=i.obs.password;
+  icons();
+}
+
+async function modLoad(){const m=await J("/api/mod");const on=m.on;$("#mt").textContent=on?"Mod-Zugang ausschalten":"Mod-Zugang einschalten";$("#mbox").style.display=on?"block":"none";
+  const g=m.general;["#mqr","#mrg"].forEach(x=>$(x).style.display=g?"":"none");$("#murl").closest(".r").style.display=g?"":"none";$("#mqr").nextElementSibling.style.display=g?"":"none";
+  if(on&&g){$("#murl").value=m.url;$("#mqr").innerHTML='<img src="/api/modqr?v='+Date.now()+'" width="200" height="200" alt="QR-Code Mod">'}}
+$("#mt").onclick=async()=>{const m=await J("/api/mod");await J("/api/mod",{on:!m.on});modLoad()};
+$("#mrg").onclick=async()=>{if(confirm("Der bisherige Mod-Link funktioniert danach nicht mehr. Fortfahren?")){await J("/api/mod",{regen:true});modLoad()}};
+$("#mcp").onclick=async()=>{try{await navigator.clipboard.writeText($("#murl").value);$("#mcp").textContent="Kopiert"}catch(e){$("#murl").select()}};
+modLoad();
+let tLast="";
+async function tunLoad(first){const t=await J("/api/tunnel"),m=await J("/api/mod");
+  if(first){$("#tm").value=t.mode;$("#tcurl").value=t.customUrl;$("#tow").checked=t.owner;$("#tport").textContent=t.port}
+  $("#tcu").style.display=$("#tm").value==="custom"?"block":"none";
+  const on=t.state==="on"||t.state==="starting";$("#tt").textContent=on?"Fernzugriff ausschalten":"Fernzugriff einschalten";
+  $("#tst").textContent=t.state==="starting"?"Tunnel wird aufgebaut … das dauert einige Sekunden.":t.state==="error"?"✗ "+t.err:t.state==="on"?"✓ Fernzugriff aktiv: "+t.url:"Fernzugriff ist aus.";
+  $("#tbox").style.display=t.state==="on"?"block":"none";
+  if(t.state==="on"){const k=m.ext+"|"+t.ownerUrl;if(k!==tLast){tLast=k;$("#turl").value=!m.on?"Erst oben den Mod-Zugang einschalten.":!m.general?"Allgemeiner Link gesperrt: Nutze oben die eigenen Links pro Mod.":m.ext;$("#tqr").innerHTML=m.on&&m.general?'<img src="/api/modqr?x=1&v='+Date.now()+'" width="200" height="200" alt="QR-Code Mod extern">':"";$("#tobox").style.display=t.ownerUrl?"block":"none";$("#tourl").value=t.ownerUrl;$("#toqr").innerHTML=t.ownerUrl?'<img src="/api/ownqr?v='+Date.now()+'" width="200" height="200" alt="QR-Code eigenes Deck extern">':""}}else tLast=""}
+$("#tm").onchange=()=>{$("#tcu").style.display=$("#tm").value==="custom"?"block":"none"};
+$("#tt").onclick=async()=>{const t=await J("/api/tunnel"),on=t.state==="on"||t.state==="starting";await J("/api/tunnel",{on:!on,mode:$("#tm").value,customUrl:$("#tcurl").value,owner:$("#tow").checked});tunLoad()};
+$("#tow").onchange=async()=>{if($("#tow").checked&&!confirm("Achtung: Damit ist dein eigenes Deck auch über das Internet erreichbar. Wer deinen Link oder QR-Code hat, kann dann von überall deinen Stream steuern.\n\nPC-Tasten (Programme, Tastenkürzel, Text) bleiben über das Internet trotzdem gesperrt.\n\nNur einschalten, wenn du es wirklich brauchst. Fortfahren?")){$("#tow").checked=false;return}await J("/api/tunnel",{owner:$("#tow").checked});tLast="";tunLoad()};
+const cpy=(b,i)=>$(b).onclick=async()=>{try{await navigator.clipboard.writeText($(i).value);$(b).textContent="Kopiert"}catch(e){$(i).select()}};cpy("#tcp","#turl");cpy("#tocp","#tourl");
+tunLoad(true);setInterval(()=>tunLoad(),2500);
+
+$("#bdu").value=location.origin+"/board";$("#bdcp").onclick=async()=>{try{await navigator.clipboard.writeText($("#bdu").value);$("#bdcp").textContent="Kopiert"}catch(e){$("#bdu").select()}};
+// ---- Twitch ----
+let twCode="";
+async function twLoad(d){const t=await J("/api/twitch",d);$("#twc").style.display=t.builtin?"none":"block";if(!t.builtin&&document.activeElement!==$("#twid"))$("#twid").value=t.clientId;
+  $("#twst").innerHTML=t.on?"✓ Verbunden als <b>"+E(t.name||t.login)+"</b>"+(t.info?" · "+(t.info.live?"live mit "+t.info.viewers+" Zuschauern":"offline")+(t.info.followers!=null?" · "+t.info.followers+" Follower":""):"")+(t.err?'<div style="color:#ff8a80">'+E(t.err)+"</div>":""):(t.err?'<span style="color:#ff8a80">✗ '+E(t.err)+"</span>":'<span class="mut">Twitch ist nicht verbunden.</span>');
+  if(d&&d.login&&t.ok===false)$("#twst").innerHTML='<span style="color:#ff8a80">✗ '+E(t.error)+"</span>";
+  $("#twgo").style.display=t.on||t.flow?"none":"";$("#twoff").style.display=t.on?"":"none";$("#twfl").style.display=t.flow?"block":"none";
+  $("#twre").style.display=t.reauth?"block":"none";$("#twx").style.display=t.on?"block":"none";$("#twrp").style.display=t.report?"":"none";if(t.on&&!twSetLoaded&&t.set){twSetLoaded=true;twSetFill(t.set)}if(t.on&&!rwLoaded){rwLoaded=true;RW({sync:true})}
+  if(t.flow&&t.flow.code!==twCode){twCode=t.flow.code;$("#twcode").textContent=t.flow.code;$("#twlnk").href=t.flow.url;$("#twqr").innerHTML='<img src="/api/twitchqr?v='+Date.now()+'" width="180" height="180" alt="QR-Code Twitch">'}if(!t.flow)twCode=""}
+let twSetLoaded=false;
+function twSetFill(st){$("#hyOn").checked=st.hype.on;$("#hySe").value=st.hype.sens;$("#hyAu").checked=st.hype.auto;$("#raOn").checked=st.radar.on;$("#raMi").value=st.radar.min;$("#raFr").value=st.radar.friends}
+$("#twsv").onclick=async()=>{twSetFill(await J("/api/twset",{hype:{on:$("#hyOn").checked,sens:$("#hySe").value,auto:$("#hyAu").checked},radar:{on:$("#raOn").checked,min:+$("#raMi").value,friends:$("#raFr").value}}));$("#twsv").textContent="Gespeichert";setTimeout(()=>$("#twsv").textContent="Einstellungen speichern",1500)};
+$("#twrt").onclick=async()=>{const r=await J("/api/report/test",{});if(r.ok)window.open("/api/report","_blank")};
+let rwKeys=[],rwLoaded=false;
+const rwOpts=(sel)=>'<option value="">Keine Taste (nur Hinweis)</option>'+rwKeys.map(k=>`<option value="${E(k.p+"\u0001"+k.k)}"${sel&&sel.p===k.p&&sel.k===k.k?" selected":""}>${E(k.p)} · ${E(k.label)}</option>`).join("");
+const rwLink=v=>v?{p:v.split("\u0001")[0],k:v.split("\u0001")[1]}:null;
+function rwDraw(j){rwKeys=j.keys||[];$("#rwK").innerHTML=rwOpts(null);$("#rwE").innerHTML=j.ok===false?'<span style="color:#ff8a80">✗ '+E(j.error)+"</span>":"";
+  const ids=Object.keys(j.rewards||{});$("#rwl").innerHTML=ids.length?ids.map(id=>{const r=j.rewards[id];return`<div style="border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:6px"><div class="r" style="margin:0;align-items:center"><b style="flex:1">${E(r.title)} · ${r.cost} Punkte</b><button data-rwd="${E(id)}">Löschen</button></div><div class="r"><select data-rwm="${E(id)}"><option value="queue"${r.mode!=="auto"?" selected":""}>Warteschlange</option><option value="auto"${r.mode==="auto"?" selected":""}>Sofort auslösen</option></select><select data-rwk="${E(id)}">${rwOpts(r.link)}</select></div></div>`}).join(""):'<span class="mut">Noch keine Belohnung angelegt.</span>'}
+const RW=d=>J("/api/rewards",d).then(rwDraw);
+$("#rwA").onclick=()=>{$("#rwE").textContent="Lege an …";RW({create:{title:$("#rwT").value,cost:+$("#rwC").value,prompt:$("#rwP").value,input:$("#rwI").checked,mode:$("#rwM").value,link:rwLink($("#rwK").value)}}).then(()=>{if(!$("#rwE").textContent.startsWith("✗")){$("#rwT").value="";$("#rwC").value="";$("#rwP").value=""}})};
+$("#rwl").onclick=ev=>{const t=ev.target.closest("[data-rwd]");if(t&&confirm("Belohnung bei Twitch löschen?"))RW({del:t.dataset.rwd})};
+$("#rwl").onchange=ev=>{const t=ev.target;if(t.dataset.rwm)RW({update:{id:t.dataset.rwm,mode:t.value}});if(t.dataset.rwk)RW({update:{id:t.dataset.rwk,link:rwLink(t.value)}})};
+$("#twgo").onclick=()=>twLoad({login:true});$("#twoff").onclick=()=>{if(confirm("Twitch wirklich trennen? Die Twitch-Tasten funktionieren dann nicht mehr."))twLoad({logout:true})};$("#twids").onclick=()=>twLoad({clientId:$("#twid").value});
+// ---- Bereiche ein- und ausklappen ----
+[...document.querySelectorAll("section")].forEach(x=>{const h=x.querySelector(":scope>h2");if(h&&/Über BK TabPad/.test(h.textContent))x.classList.add("fix")});
+(()=>{let st={};try{st=JSON.parse(localStorage.getItem("bk-pc-min")||"{}")}catch(e){}
+  const secs=[...document.querySelectorAll("section")].filter(x=>x.querySelector(":scope>h2")&&!/Über BK TabPad/.test(x.querySelector("h2").textContent)),key=x=>(x.querySelector("h2").firstChild.textContent||x.querySelector("h2").textContent).trim();
+  const keep=()=>{try{localStorage.setItem("bk-pc-min",JSON.stringify(st))}catch(e){}};
+  secs.forEach(x=>{if(st[key(x)])x.classList.add("min");x.querySelector("h2").title="Klicken zum Ein- oder Ausklappen";x.querySelector("h2").onclick=ev=>{if(ev.target.closest("button,a,input"))return;st[key(x)]=x.classList.toggle("min");keep()}});
+  const bar=document.createElement("div");bar.className="r";bar.style.marginTop="0";bar.innerHTML='<button id="minA">Alle einklappen</button><button id="minN">Alle ausklappen</button>';secs[0].parentNode.insertBefore(bar,secs[0]);
+  const all=v=>{secs.forEach(x=>{x.classList.toggle("min",v);st[key(x)]=v});keep()};$("#minA").onclick=()=>all(true);$("#minN").onclick=()=>all(false)})();
+// ---- Benachrichtigungen ----
+(async()=>{const map={nAll:"all",nMod:"mod",nBatt:"batt",nErr:"err"},set=n=>{for(const id in map)$("#"+id).checked=n[map[id]]!==false;$("#nSub").style.opacity=n.all===false?.45:1};
+  set(await J("/api/notify"));for(const id in map)$("#"+id).onchange=async()=>set(await J("/api/notify",{[map[id]]:$("#"+id).checked}))})();
+$("#ownrg").onclick=async()=>{if(!confirm("Der bisherige Tablet-Link funktioniert danach auf keinem Gerät mehr. Alle Tablets musst du neu verbinden. Fortfahren?"))return;await J("/api/owner-regen",{});location.reload()};
+// ---- Sicherung ----
+$("#rsb").onclick=()=>$("#rsf").click();
+$("#rsf").onchange=async()=>{const f=$("#rsf").files[0];if(!f)return;$("#rsf").value="";
+  if(!confirm("Die Sicherung ersetzt dein aktuelles Deck und gleichnamige Profile, Icons und Sounds. Fortfahren?"))return;
+  $("#rsm").textContent="Wird eingespielt …";
+  const txt=await f.text();let clear="";
+  try{const c=await(await fetch("/api/restore?check=1",{method:"POST",body:txt})).json();if(!c.ok){$("#rsm").textContent="✗ "+c.error;return}
+    if(c.risky.length){const keep=confirm("Achtung: Die Sicherung enthält "+c.risky.length+" Tasten, die auf diesem PC etwas ausführen:\n\n"+c.risky.slice(0,12).map(r=>"• "+r.where+"\n   "+r.what).join("\n")+(c.risky.length>12?"\n…":"")+"\n\nNur behalten, wenn die Sicherung von dir selbst stammt.\nOK = behalten, Abbrechen = diese Tasten leeren.");if(!keep)clear="&clear=1"}}
+  catch(e){$("#rsm").textContent="✗ Die Datei konnte nicht gelesen werden.";return}
+  try{const r=await(await fetch("/api/restore?go=1"+clear,{method:"POST",body:txt})).json();
+    $("#rsm").textContent=r.ok?`✓ Eingespielt: ${r.pages} Seiten, ${r.profiles} Profile, ${r.icons} Icons, ${r.sounds} Sounds. Lade die Seite am Tablet neu.`:"✗ "+r.error;if(r.ok){icons();if(typeof sounds==="function")sounds()}}
+  catch(e){$("#rsm").textContent="✗ Die Datei konnte nicht gelesen werden."}};
+// ---- Einrichtungsassistent ----
+const WZG="<details open style=\"margin:8px 0\"><summary style=\"cursor:pointer;color:var(--ac)\">Bildanleitung</summary><div class=\"guide\" style=\"margin-top:12px;max-height:38vh;overflow:auto\"><div><p>1. In OBS oben im Men\u00fc auf \u201eWerkzeuge\u201c klicken.</p><img src=\"/img/pictogramm-1.png\" alt=\"\"></div><div><p>2. Dort \u201eWebSocket-Servereinstellungen\u201c w\u00e4hlen.</p><img src=\"/img/pictogramm-2.png\" alt=\"\"></div><div><p>3. \u201eWebSocket-Server aktivieren\u201c und \u201eAuthentifizierung aktivieren\u201c anhaken und ein Passwort festlegen. Dann auf \u201eVerbindungsinformationen anzeigen\u201c klicken.</p><img src=\"/img/pictogramm-3.png\" alt=\"\"></div><div><p>4. Beim \u201eServerpasswort\u201c auf \u201eKopieren\u201c klicken.</p><img src=\"/img/pictogramm-4.png\" alt=\"\"></div><div><p>5. Im PC-Fenster von BK TabPad das Passwort in das Feld einf\u00fcgen und auf \u201eSpeichern und testen\u201c klicken. Es sollte \u201eOBS verbunden\u201c erscheinen.</p><img src=\"/img/pictogramm-5.png\" alt=\"\"></div></div></details>";
+let wzS=0,wzT=null;
+async function wzDraw(){const c=$("#wzc"),i=await J("/api/info");clearInterval(wzT);
+  const nav=(back,next,lab)=>`<div class="r" style="justify-content:space-between;margin-top:18px"><button id="wzSkip">Überspringen</button><span>${back?'<button id="wzBack">Zurück</button> ':''}<button class="p" id="wzNext">${lab||"Weiter"}</button></span></div>`;
+  if(wzS===0)c.innerHTML=`<div class="st">SCHRITT 1 VON 3</div><h2>Willkommen bei BK TabPad</h2><p>In drei kurzen Schritten ist dein Tablet startklar. Zuerst verbinden wir BK TabPad mit OBS.</p>
+    <p>Starte OBS und hole dir dort das WebSocket-Passwort:</p>${WZG}
+    <div class="r"><input id="wzPw" type="password" placeholder="OBS-WebSocket-Passwort" value="${i.obs.password.replace(/"/g,"&quot;")}"><button class="p" id="wzObs">Verbinden und testen</button></div><div id="wzOm" class="mut" style="margin-top:8px"></div>${nav(false)}`;
+  else if(wzS===1){c.innerHTML=`<div class="st">SCHRITT 2 VON 3</div><h2>Tablet verbinden</h2><p>Dein Tablet muss im selben WLAN sein wie dieser PC. Scanne den Code mit der Kamera oder einem QR-Scanner. Ohne Scanner tippst du die Adresse in den Browser des Tablets.</p>
+    <div style="background:#fff;padding:10px;border-radius:10px;display:inline-block"><img src="/api/qr" width="200" height="200" alt="QR-Code"></div><div class="r"><input readonly value="${i.url}"></div>
+    <div id="wzTm" class="mut" style="margin-top:8px">Warte auf das Tablet …</div>${nav(true)}`;
+    const n0=(await J("/api/wizseen")).n;wzT=setInterval(async()=>{try{if((await J("/api/wizseen")).n>n0){$("#wzTm").textContent="✓ Tablet verbunden.";clearInterval(wzT)}}catch(e){}},1500)}
+  else c.innerHTML=`<div class="st">SCHRITT 3 VON 3</div><h2>Fertig, dein Starter-Deck wartet</h2><p>Auf dem Tablet findest du ein Starter-Deck mit sechs Szenen-Tasten und Audio-Tasten. BK TabPad ordnet sie automatisch deinen OBS-Szenen zu, wenn die Namen passen (zum Beispiel „Starting Soon“, „Game“, „Just Chatting“).</p>
+    <ol><li>Tippe am Tablet oben auf den Stift, um Tasten zu ändern.</li><li>Unter dem Zahnrad findest du Einstellungen und Profile.</li><li>Dieses Fenster brauchst du später nur für Icons, Sounds, Mod-Zugang und Sicherung.</li></ol>
+    <p class="mut">Tipp: Lade unter „Sicherung“ ab und zu eine Sicherung herunter.</p>${nav(true,true,"Fertig")}`;
+  $("#wz").classList.add("on")}
+const wzEnd=async()=>{clearInterval(wzT);$("#wz").classList.remove("on");await J("/api/wiz",{});init()};
+$("#wz").onclick=async ev=>{const t=ev.target;
+  if(t.id=="wzSkip")return wzEnd();if(t.id=="wzBack"){wzS--;return wzDraw()}if(t.id=="wzNext"){if(wzS>=2)return wzEnd();wzS++;return wzDraw()}
+  if(t.id=="wzObs"){$("#wzOm").textContent="Verbinde …";const i=await J("/api/info");await J("/api/obs",{host:i.obs.host,port:i.obs.port,password:$("#wzPw").value});
+    await new Promise(r=>setTimeout(r,1500));const r=await J("/api/obs/test",{});$("#wzOm").textContent=r.ok?"✓ "+r.msg+". Weiter mit dem nächsten Schritt.":"✗ "+r.msg+" Läuft OBS, und stimmt das Passwort?"}};
+$("#wzb").onclick=$("#wzg").onclick=()=>{wzS=0;wzDraw()};
+J("/api/wiz").then(w=>{if(!w.done){wzS=0;wzDraw()}}).catch(()=>{});
+const E=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+twLoad();setInterval(()=>twLoad(),3000);
+let mlKey="";
+async function mlDraw(){const m=await J("/api/mod"),k=JSON.stringify(m.links)+m.general;if(document.activeElement!==$("#mgen"))$("#mgen").checked=m.general;if(k===mlKey)return;mlKey=k;
+  $("#mll").innerHTML=m.links.map(l=>`<div style="border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px"><div class="r" style="margin:0;align-items:center"><b style="flex:1">${E(l.name)}<br><small class="mut" style="font-weight:400">${l.trusted.length?"Gekoppelt: "+l.trusted.map(E).join(", "):"Noch kein Gerät gekoppelt"}</small></b>${l.trusted.length?`<button data-lu="${E(l.id)}">Kopplung aufheben</button>`:""}<button data-lq="${E(l.id)}">QR-Code</button><button data-lc="${E(l.url)}">Link Heimnetz kopieren</button>${l.ext?`<button data-lc="${E(l.ext)}">Link unterwegs kopieren</button>`:""}<button data-ld="${E(l.id)}">Löschen</button></div><div data-lqb="${E(l.id)}"></div></div>`).join("")}
+$("#mla").onclick=async()=>{const n=$("#mln").value.trim();if(!n)return $("#mln").focus();await J("/api/mod",{add:n});$("#mln").value="";mlDraw()};
+$("#mll").onclick=async ev=>{const t=ev.target.closest("button");if(!t)return;
+  if(t.dataset.lc){try{await navigator.clipboard.writeText(t.dataset.lc);const o=t.textContent;t.textContent="Kopiert";setTimeout(()=>t.textContent=o,1500)}catch(e){prompt("Link kopieren:",t.dataset.lc)}}
+  else if(t.dataset.lq){const b=document.querySelector('[data-lqb="'+t.dataset.lq+'"]'),x=(await J("/api/tunnel")).state==="on";const qr=e=>'<div style="background:#fff;padding:10px;border-radius:10px;display:inline-block;margin-top:8px"><img src="/api/modqr?id='+t.dataset.lq+(e?"&x=1":"")+'&v='+Date.now()+'" width="180" height="180" alt="QR-Code"></div>';
+    if(b.innerHTML)b.innerHTML="";else if(x)b.innerHTML=qr(true)+'<div class="mut">✓ Dieser Code gilt für unterwegs (Fernzugriff). Die Adresse ändert sich bei jedem Einschalten des Fernzugriffs, schick deinem Mod den Code oder Link dann neu.</div>';
+    else b.innerHTML='<div class="mut" style="margin-top:8px">Der Fernzugriff ist aus. Dein Mod erreicht dich von zu Hause erst, wenn du unten „Fernzugriff übers Internet“ einschaltest. Danach zeigt dieser Knopf den Code für unterwegs.</div><div class="r"><button data-lqh="'+t.dataset.lq+'">Trotzdem Code fürs Heimnetz zeigen</button></div>'}
+  else if(t.dataset.lqh){const b=document.querySelector('[data-lqb="'+t.dataset.lqh+'"]');b.innerHTML='<div style="background:#fff;padding:10px;border-radius:10px;display:inline-block;margin-top:8px"><img src="/api/modqr?id='+t.dataset.lqh+'&v='+Date.now()+'" width="180" height="180" alt="QR-Code"></div><div class="mut">Dieser Code gilt nur im selben WLAN wie dieser PC, zum Beispiel zum Testen.</div>'}
+  else if(t.dataset.lu){if(confirm("Gekoppelte Geräte dieses Mods vergessen? Er muss sich danach mit einem neuen Code koppeln.")){await J("/api/mod",{untrust:t.dataset.lu});mlKey="";mlDraw()}}
+  else if(t.dataset.ld){if(confirm("Diesen Link löschen? Der Mod wird sofort getrennt.")){await J("/api/mod",{del:t.dataset.ld});mlDraw()}}};
+$("#mgen").onchange=async()=>{await J("/api/mod",{general:$("#mgen").checked});mlKey="";mlDraw();modLoad()};
+mlDraw();setInterval(mlDraw,4000);
+async function modPoll(){try{const j=await J("/api/mods");if(!$("#mlist"))return;
+  $("#mlist").innerHTML=j.list.length?j.list.map(m=>`<div class="r" style="align-items:center"><span style="flex:1">${E(m.name)} (${E(m.ua)}) · ${m.state==="ok"?"verbunden":"<b>wartet auf Freigabe</b>"}</span>${m.state==="ok"?`<button data-kick="${E(m.d)}">Trennen</button>`:`<button data-mok="${E(m.d)}">Erlauben</button><button data-mno="${E(m.d)}">Ablehnen</button>`}</div>`).join(""):'<span class="mut">Kein Mod verbunden.</span>';
+  $("#mlog").innerHTML=j.log.length?j.log.map(e=>`${new Date(e.t).toLocaleTimeString("de-DE")} · ${E(e.name)}: ${E(e.text)}`).join("<br>"):"Noch keine Einträge.";}catch(e){}}
+setInterval(modPoll,3000);modPoll();
+$("#mlist").onclick=async ev=>{const t=ev.target.closest("button");if(!t)return;
+  if(t.dataset.kick!==undefined)await J("/api/mods",{d:t.dataset.kick,ok:false,kick:true});
+  else if(t.dataset.mok!==undefined)await J("/api/mods",{d:t.dataset.mok,ok:true});
+  else if(t.dataset.mno!==undefined)await J("/api/mods",{d:t.dataset.mno,ok:false});modPoll()};
+$("#cp").onclick=async()=>{try{await navigator.clipboard.writeText($("#url").value);$("#cp").textContent="Kopiert"}catch(e){$("#url").select()}};
+$("#os").onclick=async()=>{
+  $("#om").textContent="Prüfe …";
+  await J("/api/obs",{host:$("#oh").value,port:$("#op").value,password:$("#ow").value});
+  const r=await J("/api/obs/test",{});
+  $("#om").textContent=(r.ok?"✓ ":"✗ ")+r.msg;
+};
+async function icons(){
+  const l=await J("/api/icons");
+  $("#list").innerHTML=l.length?l.map(n=>`<div class="ico"><img src="/icons/${n}?v=${Date.now()}" alt=""><button data-n="${n}" title="Löschen">✕</button></div>`).join(""):'<span class="mut">Noch keine eigenen Icons.</span>';
+}
+$("#list").onclick=async e=>{const n=e.target.dataset.n;if(n&&confirm("Dieses Icon löschen?")){await J("/api/icon/delete",{name:n});icons()}};
+async function prep(f){const url=URL.createObjectURL(f),im=new Image();im.src=url;await im.decode();
+  let w=im.naturalWidth||512,h=im.naturalHeight||512;const m=Math.min(1,1024/Math.max(w,h));w=Math.round(w*m);h=Math.round(h*m);
+  const a=document.createElement("canvas");a.width=w;a.height=h;const x=a.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0,w,h);URL.revokeObjectURL(url);
+  const d=x.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1,tr=false;
+  for(let y=0;y<h;y++)for(let i=0;i<w;i++){const al=d[(y*w+i)*4+3];if(al<250)tr=true;if(al>16){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y}}
+  if(x1<0){x0=0;y0=0;x1=w-1;y1=h-1}
+  const bw=x1-x0+1,bh=y1-y0+1,Z=512,c=document.createElement("canvas");c.width=c.height=Z;const g=c.getContext("2d");
+  if(tr){const k=Math.min(Z/bw,Z/bh);g.drawImage(a,x0,y0,bw,bh,(Z-bw*k)/2,(Z-bh*k)/2,bw*k,bh*k)}
+  else{const s=Math.min(w,h);g.drawImage(a,(w-s)/2,(h-s)/2,s,s,0,0,Z,Z)}
+  return c.toDataURL("image/png").split(",")[1]}
+async function add(f){
+  await J("/api/icon",{name:f.name.replace(/\.[^.]+$/,""),data:await prep(f)});
+}
+async function addAll(files){
+  for(const f of files)if(f.type.startsWith("image/")){try{await add(f)}catch(e){alert("Konnte nicht importiert werden: "+f.name)}}
+  icons();
+}
+const d=$("#drop");
+d.ondragover=e=>{e.preventDefault();d.classList.add("on")};
+d.ondragleave=()=>d.classList.remove("on");
+d.ondrop=e=>{e.preventDefault();d.classList.remove("on");addAll(e.dataTransfer.files)};
+$("#fo").onclick=()=>J("/api/icons/open",{});
+$("#pick").onclick=()=>$("#file").click();
+$("#file").onchange=e=>addAll(e.target.files);
+
+async function sounds(){
+  const l=await J("/api/sounds");
+  $("#slist").innerHTML=l.length?l.map(n=>`<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><span style="flex:1;overflow:hidden;text-overflow:ellipsis">🔊 ${n.replace(/[<>&]/g,"")}</span><button data-p="${encodeURIComponent(n)}">▶ Test</button><button data-d="${encodeURIComponent(n)}" title="Löschen">✕</button></div>`).join(""):'<span class="mut">Noch keine Sounds.</span>';
+}
+$("#slist").onclick=async e=>{const p=e.target.dataset.p,d=e.target.dataset.d;if(p)await J("/api/sound/play",{name:decodeURIComponent(p)});if(d&&confirm("Diesen Sound löschen?")){await J("/api/sound/delete",{name:decodeURIComponent(d)});sounds()}};
+const b64f=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(",")[1]);r.onerror=no;r.readAsDataURL(f)});
+async function addSounds(files){for(const f of files){if(f.size>25e6){alert("Zu groß (max. 25 MB): "+f.name);continue}try{const r=await J("/api/sound",{name:f.name,data:await b64f(f)});if(!r.ok)alert((r.error||"Fehler")+": "+f.name)}catch(e){alert("Konnte nicht hinzugefügt werden: "+f.name)}}sounds()}
+const sd=$("#sdrop");sd.ondragover=e=>{e.preventDefault();sd.classList.add("on")};sd.ondragleave=()=>sd.classList.remove("on");sd.ondrop=e=>{e.preventDefault();sd.classList.remove("on");addSounds(e.dataTransfer.files)};
+$("#so").onclick=()=>J("/api/sounds/open",{});$("#spick").onclick=()=>$("#sfile").click();$("#sfile").onchange=e=>addSounds(e.target.files);sounds();
+init();
+let UPDSEEN=false;const UPDK={sicherheit:"Sicherheit",komfort:"Komfort",neu:"Neue Funktionen"};
+function updUI(u){if(UPDSEEN||!u)return;UPDSEEN=true;let b=$("#upd");if(!b){b=document.createElement("div");b.id="upd";b.innerHTML='<div><span class="k" id="updK"></span><h2 id="updT" style="margin:10px 0 4px"></h2><div class="mut" id="updW"></div><ul id="updN"></ul><div class="r"><button class="p" id="updY">Ja, zur GitHub-Seite</button><button id="updX">Nein</button></div></div>';document.body.appendChild(b)}
+b.classList.toggle("sec",u.kind=="sicherheit");$("#updK").textContent=UPDK[u.kind]||"Update";$("#updT").textContent="Neue Version "+u.v+" auf GitHub";$("#updW").textContent=u.kind=="sicherheit"?"Diese Version schließt eine Sicherheitslücke. Bitte lade sie dir herunter.":"Lade sie dir herunter, wenn du magst.";const n=$("#updN");n.textContent="";for(const x of u.notes||[]){const li=document.createElement("li");li.textContent=x;n.appendChild(li)}$("#updY").onclick=()=>{window.open(u.url,"_blank","noopener");b.classList.remove("on")};$("#updX").onclick=()=>b.classList.remove("on");b.classList.add("on")}
+const SMSEL='#qr,#url,#mqr,#murl,#tqr,#turl,#toqr,#tourl,#bdu,#twcode,#twqr,#wz input[readonly],div:has(>img[src*="qr"])';
+document.addEventListener("click",ev=>{if(!document.body.classList.contains("sm"))return;const e=ev.target.closest&&ev.target.closest(SMSEL);if(!e||e.classList.contains("rev"))return;ev.preventDefault();ev.stopPropagation();e.classList.add("rev");setTimeout(()=>e.classList.remove("rev"),30000)},true);
+$("#smOn").onchange=()=>J("/api/streamer",{on:$("#smOn").checked}).then(r=>document.body.classList.toggle("sm",!!r.active));
+const DZA={"Programm starten":"Programm","Tastenkürzel senden":"Tastenkürzel","Text einfügen":"Text"};
+function dzRow(x,btns){const r=document.createElement("div");r.style.cssText="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)";const t=document.createElement("div");t.style.cssText="flex:1;min-width:200px;word-break:break-all";const b=document.createElement("b");b.textContent=(DZA[x.a]||x.a)+": ";t.appendChild(b);t.appendChild(document.createTextNode(x.v||"(leer)"));r.appendChild(t);for(const [l,k,c] of btns){const bt=document.createElement("button");bt.textContent=l;if(c)bt.className=c;bt.onclick=async()=>{await J("/api/danger",{[k]:x.sig});dzLoad()};r.appendChild(bt)}return r}
+let dzLast="";async function dzLoad(){try{const d=await J("/api/danger"),k=JSON.stringify(d);if(k===dzLast)return;dzLast=k;const P=$("#dzP"),O=$("#dzO");P.textContent="";O.textContent="";
+  if(!d.pending.length){const m=document.createElement("div");m.className="mut";m.textContent="Gerade wartet keine neue Taste auf Freigabe.";P.appendChild(m)}
+  else{const h=document.createElement("div");h.style.cssText="color:#ffb84d;font-weight:700";h.textContent="⚠ Wartet auf Freigabe – nur freigeben, wenn du diese Taste selbst angelegt hast:";P.appendChild(h);for(const x of d.pending)P.appendChild(dzRow(x,[["Freigeben","allow","p"],["Ablehnen","deny"]]))}
+  $("#dzN").textContent=d.ok.length;for(const x of d.ok)O.appendChild(dzRow(x,[["Freigabe entfernen","remove"]]))}catch(e){}}
+dzLoad();setInterval(dzLoad,3000);
+const stp=()=>J("/api/status").then(r=>{document.body.classList.toggle("sm",!!r.sm);if(document.activeElement!==$("#smOn"))$("#smOn").checked=r.smc!==false;$("#ost").textContent=r.obs?"● OBS verbunden":"○ OBS nicht verbunden";updUI(r.upd)}).catch(()=>{});stp();setInterval(stp,3000);
+J("/api/version").then(v=>{$("#ver").textContent=v.version});
+</script>
+</body>
+</html>

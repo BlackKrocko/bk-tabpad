@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101214">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BK TabPad">
+<link rel="apple-touch-icon" href="/img/icon.png">
+<title>BK TabPad</title>
+<style>
+:root{color-scheme:dark;--bg:#14171a;--panel:#1e2327;--line:#323a40;--tx:#eef1f3;--mut:#9aa5ad;--ac:#f2b84b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 "Trebuchet MS",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-user-select:none;user-select:none}
+.top{display:flex;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);align-items:center}
+.tabs{flex:1;display:flex;gap:6px;overflow-x:auto;min-width:0}
+.tb{flex:none;border:1px solid var(--line);background:var(--panel);color:var(--tx);border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+.tb.on{background:var(--ac);color:#1b1405;border-color:var(--ac);font-weight:700}
+.tb.del{color:#ff8a80}
+main{flex:1;min-height:0;padding:10px;position:relative}
+.grid{display:grid;height:100%;gap:7px;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-template-rows:repeat(var(--r),minmax(0,1fr))}
+.k{border:0;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit;font-size:clamp(9px,calc(var(--s,80px)*.16),15px);font-weight:700;padding:2px;overflow:hidden;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 -4px 0 rgba(0,0,0,.28)}
+.k.nobg{background:transparent;box-shadow:none}.ed .k.nobg{outline:1px dashed var(--line);outline-offset:-1px}.k.nobg.pv{outline:1px dashed var(--line);outline-offset:-1px}:root[data-theme=grey]{--bg:#3d444a;--panel:#2c3237;--line:#5d6870;--tx:#f3f6f8;--mut:#c0cad0}.k .i{font-size:calc(var(--s,80px)*.4);line-height:1}.k .i img.bk{width:calc(var(--s,80px)*.62);height:calc(var(--s,80px)*.62);object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.k:active{transform:scale(.94);filter:brightness(1.25)}
+.k.empty{background:transparent;border:1px dashed transparent;box-shadow:none;color:var(--mut);font-size:20px}
+.ed .k.empty{border-color:var(--line)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))}
+.ov.on{display:flex}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:100%;max-width:580px;max-height:100%;overflow:auto;padding:16px 18px;-webkit-user-select:text;user-select:text}
+h2{margin:0 0 10px;font-size:20px}
+label{display:block;margin:12px 0 4px;color:var(--mut);font-size:13px}
+input,select{width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font:inherit}
+input[type=color]{width:44px;height:36px;padding:2px}
+.row{display:flex;gap:10px;align-items:flex-end}.row>*{flex:1}.end{justify-content:flex-end;margin-top:16px}.end>*{flex:none}
+.pv{width:84px;height:84px;flex:none}
+.sw,.cats,.ic{display:flex;flex-wrap:wrap;gap:6px}
+.s{width:32px;height:32px;border-radius:50%;border:2px solid transparent;cursor:pointer}.s.on{border-color:#fff}
+.ic button{width:44px;height:44px;font-size:24px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.ic button.on{border-color:var(--ac);background:#3a3220}
+.mut{color:var(--mut)}li{margin:8px 0}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ac);color:#1b1405;padding:10px 16px;border-radius:10px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
+.toast.on{opacity:1}
+.k .i img{width:calc(var(--s,80px)*.5);height:calc(var(--s,80px)*.5);object-fit:contain}.k img{pointer-events:none;-webkit-user-drag:none}.k.full{background:none;box-shadow:none;padding:0;position:relative}.k.full img.f{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 50%}.k.full .lb{position:absolute;left:2px;right:2px;bottom:4px;color:#fff;text-shadow:0 1px 3px #000,0 0 8px #000}.ic img{width:32px;height:32px;object-fit:contain}
+.ed .k:not(.empty){touch-action:none;cursor:grab}.drop{outline:3px solid var(--ac);outline-offset:-3px}
+.foot{flex:none;text-align:right;padding:2px 14px 6px;font-size:11px;letter-spacing:.03em;color:var(--mut);opacity:.6;cursor:pointer}
+#toW{position:fixed;left:0;right:0;top:0;z-index:120;display:none;background:#d62828;color:#fff;font-weight:800;font-size:22px;text-align:center;padding:18px 12px;box-shadow:0 4px 20px rgba(0,0,0,.5)}#toW.on{display:block}#toW.bl{animation:toBl .5s step-end 8}@keyframes toBl{50%{background:#5a0000}}
+#bWho{flex:none;white-space:nowrap}#bWho.mods{border-color:#9b59ff;color:#c9a7ff}.whoR{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}.whoR .g{flex:1}.whoR i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#3ddc84;margin-right:6px}.whoR i.off{background:#777}
+.dot{flex:none;font-size:13px;color:var(--mut);white-space:nowrap}.dot b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:#777}.dot.ok b{background:#3ddc84}.dot.off b{background:#ff5252}
+body.lock .grid:not(.ed) .k:not(.empty){opacity:.35;filter:grayscale(1)}
+.k.arm{outline:3px solid #ff5252;outline-offset:-3px;animation:pulse .5s infinite alternate}@keyframes pulse{to{filter:brightness(1.5)}}
+.tm{flex:none;font-size:13px;font-weight:700;color:#ff6b6b;white-space:nowrap}
+.bat{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);background:#3a3220;border:1px solid var(--ac);color:var(--tx);padding:8px 14px;border-radius:10px;font-size:13px;z-index:60;white-space:nowrap}
+.guide img{max-width:100%;border-radius:8px;border:1px solid var(--line)}.guide p{margin:6px 0 4px}.guide div{margin-bottom:16px}
+.wg{position:relative;border-radius:12px;background:rgba(255,255,255,.04);overflow:hidden;min-width:0;min-height:0}.wg canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.ed .wg{outline:2px dashed var(--ac);outline-offset:-2px;cursor:pointer}
+#empty{display:none;position:absolute;inset:0;align-items:center;justify-content:center;pointer-events:none}#empty .card{pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;max-width:480px}
+.k{position:relative}
+.k.st-on::after,.k.st-live::after,.k.st-mute::after{content:"";position:absolute;top:5px;right:5px;width:11px;height:11px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 2px rgba(0,0,0,.45)}
+.k.st-live::after{background:#ff3b30;animation:pulse .8s infinite alternate}
+.k.st-mute{filter:saturate(.35) brightness(.7)}.k.st-mute::after{content:"🔇";width:auto;height:auto;background:none;box-shadow:none;font-size:14px;top:3px;right:5px}
+.k.okf{animation:okf .35s}.k.errf{animation:errf .45s}@keyframes okf{50%{filter:brightness(1.7)}}@keyframes errf{30%,70%{box-shadow:inset 0 0 0 4px #ff3b30}}
+.ed .wg,.ed .wg *{touch-action:none;cursor:grab}.ed .chx{overflow:hidden}.wdrop{position:fixed;z-index:49;pointer-events:none;border:3px dashed var(--ac,#7dd34f);border-radius:12px;background:rgba(125,211,79,.12)}.wdrop.bad{border-color:#ff5252;background:rgba(255,82,82,.12)}.wdel{display:none}.ed .wdel{display:flex;align-items:center;justify-content:center;position:absolute;top:6px;right:6px;z-index:3;width:34px;height:34px;border-radius:50%;border:0;background:#c62828;color:#fff;font-size:16px;cursor:pointer}.ed .wg{outline:2px dashed var(--ac);outline-offset:-2px}.ed .wgx iframe{pointer-events:none}
+.wgx{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative;min-height:0}
+.fs{display:flex;gap:4px;width:100%}.fs button{flex:1;min-width:0;padding:4px 0;font-size:16px;line-height:1;border:0;border-radius:6px;background:var(--bg3,#2a2f35);color:var(--tx)}body.mod #bLk,body.mod #bEdit,body.mod #bSet,body.mod #bHelp,body.mod [data-p=new]{display:none}
+body.mod main{overflow-y:auto;-webkit-overflow-scrolling:touch}.grid.modg{height:auto;grid-template-rows:none;grid-auto-rows:auto}.modg .k{height:var(--s)}body.mod .top{flex-wrap:wrap}body.mod .tabs{flex-basis:100%;order:9}.modg .wg{grid-column:1/-1;height:var(--wh)}.modg .fs button{padding:12px 0;font-size:22px}.modg .fm{font-size:22px;padding:6px 0}.modg .fn{font-size:14px}.k.cd{outline:3px solid #f2b84b;outline-offset:-3px}.k.rg{box-shadow:inset 0 0 0 4px #34c759}.k.ry{box-shadow:inset 0 0 0 4px #f2b84b}.k.rr{box-shadow:inset 0 0 0 4px #ff3b30}
+.tvx{height:100%;overflow-y:auto;padding:6px 8px;box-sizing:border-box;text-align:left;font-size:14px;line-height:1.3}.tvx .ev{display:flex;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}.tvx .ev span{flex:1;min-width:0;word-break:break-word}.tvx .ev button{padding:6px 8px;font-size:13px}.tvx .ev.raid{color:#f2b84b}.tvx .ev.hype{color:#ff6b6b}.tvx .ev.back{color:#7dd34f}.k .cdt{font-variant-numeric:tabular-nums;font-weight:800;font-size:1.25em}
+#bd,#tp{position:fixed;inset:0;z-index:90;background:#0b0d0f;display:none;flex-direction:column}#bd.on,#tp.on{display:flex}
+#bd .bar,#tp .bar{display:flex;gap:6px;padding:6px 8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)}#bd .sw{width:34px;height:34px;border-radius:50%;border:3px solid transparent;flex:none}#bd .sw.on{border-color:#fff}#bd .sw.pk{position:relative;overflow:hidden;display:inline-block;margin:0;box-sizing:border-box}#bd .sw.pk input{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0;cursor:pointer}
+#bd .st{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:6px}#bd .bx{position:relative;background:#1a1d21 center/cover no-repeat;box-shadow:0 0 0 1px var(--line)}#bd canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#tp .tx{flex:1;overflow:auto;padding:30vh 6vw 60vh;white-space:pre-wrap;line-height:1.35;font-weight:700;color:#fff;-webkit-overflow-scrolling:touch}#tp textarea{flex:1;margin:8px;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;font-size:17px}#tp input[type=range]{width:110px}
+#warn{position:fixed;left:8px;right:8px;bottom:8px;z-index:60;display:none;flex-direction:column;gap:8px}#warn.on{display:flex}#warn .wb{background:#5a1414;border:2px solid #ff5252;color:#fff;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;font-weight:700;box-shadow:0 6px 24px rgba(0,0,0,.5)}#warn .wb span{flex:1}#warn .wb.net{background:#4a3a08;border-color:#f2b84b}
+@keyframes micp{0%,100%{box-shadow:inset 0 0 0 0 rgba(255,60,60,0)}50%{box-shadow:inset 0 0 0 6px rgba(255,60,60,.75)}}body.micw{animation:micp 1.6s infinite}
+body.lk #bEdit{display:none}
+body.sm .sen:not(.rev){filter:blur(8px);cursor:pointer}#upd{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:20px}#upd.on{display:flex}#upd .sheet{max-width:460px;border:2px solid var(--ac)}#upd.sec .sheet{border-color:#ff5a5a}#upd .k{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--ac);color:#1b1405;font-weight:700;font-size:13px}#upd.sec .k{background:#ff5a5a;color:#fff}#upd ul{margin:8px 0;padding-left:20px}#upd .an{display:flex;gap:8px;margin-top:12px}#upd .an button{flex:1;padding:12px}#mlock{position:fixed;inset:0;z-index:80;background:var(--bg);display:none;align-items:center;justify-content:center;padding:20px}#mlock.on{display:flex}#mlock .card{max-width:420px;width:100%;text-align:center}#mlock input{width:100%;margin:12px 0;font-size:18px;padding:12px}#mlock .tb{width:100%;padding:14px;font-size:17px}#modq{position:fixed;left:8px;right:8px;top:8px;z-index:70;display:none;flex-direction:column;gap:8px}#modq.on{display:flex}#modq .rq{background:var(--panel);border:2px solid var(--ac);border-radius:12px;padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;box-shadow:0 6px 24px rgba(0,0,0,.5)}#modq .rq span{flex:1;min-width:160px;font-weight:700;word-break:break-word}#modq .rq.msg{border-color:#4aa3ff}.sheet textarea{background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;margin-top:4px}#modq .rq .an{display:flex;gap:6px;flex-wrap:wrap;flex-basis:100%}#modq .rq .an button{flex:1;min-width:64px;padding:10px 8px}#mmsg{display:none;padding:8px 10px;border-top:1px solid var(--line);flex-direction:column;gap:6px}body.mod #mmsg.on{display:flex}#mmsg .q{display:flex;gap:6px;overflow-x:auto}#mmsg .q button{white-space:nowrap;flex:none}#mmsg .w{display:flex;gap:6px}#mmsg input{flex:1;min-width:0;font-size:16px;padding:10px}
+#bSz,#bArr{display:none}body.mod #bSz,body.mod #bArr{display:inline-block}.modg.arr>*{outline:2px dashed var(--line);outline-offset:-2px;cursor:pointer}.modg.arr>.sel{outline:3px solid var(--ac,#7dd34f);opacity:.75}.modg.arr .wg *{pointer-events:none}
+.fd{display:flex;gap:6px;height:100%;padding:6px}.fc{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.fc .tr{flex:1;width:100%;max-width:70px;background:var(--bg);border-radius:10px;position:relative;overflow:hidden;touch-action:none;cursor:pointer}
+.fc .fl{position:absolute;left:0;right:0;bottom:0;background:var(--ac);height:0}.fc.mu .fl{background:#666}
+.fc .fp{position:absolute;left:0;right:0;top:4px;text-align:center;font-size:11px;font-weight:700;color:var(--tx);mix-blend-mode:difference;pointer-events:none}
+.fc .fn{font-size:11px;color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fc .fm{border:0;background:none;font-size:16px;padding:0;cursor:pointer}
+.twx{height:100%;box-sizing:border-box;padding:8px 10px;display:flex;flex-direction:column;justify-content:center;gap:2px;text-align:left;overflow:hidden;line-height:1.25}.twx .big{font-weight:800;font-size:1.5em}.twx .t1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chx{height:100%;overflow-y:auto;padding:6px 8px;box-sizing:border-box;text-align:left;font-size:15px;line-height:1.35;word-break:break-word;-webkit-overflow-scrolling:touch}.chx .cm{margin:0 0 4px}.chx .cn{font-weight:700}.chx .cs{opacity:.6;font-style:italic}.chx img{height:1.5em;vertical-align:middle}.hl{padding:8px 10px;line-height:1.35;height:100%;overflow:hidden}.hl.warn{box-shadow:inset 0 0 0 3px #ff9800}
+.pv2{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+.stp{border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:8px}
+:root[data-theme=light]{color-scheme:light;--bg:#eceff1;--panel:#fff;--line:#c9d1d6;--tx:#14171a;--mut:#56646e}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="tabs" id="tabs"></div>
+  <span class="tm" id="tm"></span>
+  <span class="dot" id="dot"></span>
+  <button class="tb" id="bWho" title="Wer ist verbunden?" style="display:none"></button>
+  <button class="tb" id="bLk" title="Bearbeiten sperren">🔓</button>
+  <button class="tb" id="bEdit"></button>
+  <button class="tb" id="bHelp">PC verbinden</button>
+  <button class="tb" id="bSet">⚙️</button>
+  <button class="tb" id="bArr">↕</button>
+  <button class="tb" id="bSz" title="Tastengröße">🔍</button>
+  <button class="tb" id="bFs">⛶</button>
+</div>
+<main><div class="grid" id="grid"></div><div id="empty"><div class="card"><h2 style="margin-top:0">Dein Deck ist noch leer</h2><p class="mut">Lege Tasten selbst an („Bearbeiten“ antippen, dann ein Feld wählen) oder hole die Szenen direkt aus OBS.</p><div class="row"><button class="tb on" id="emScenes">Szenen aus OBS als Tasten anlegen</button><button class="tb" id="emHelp">OBS verbinden: Hilfe</button></div></div></div></main>
+<div id="mmsg"><div class="q" id="mQ"></div><div class="w"><input id="mTx" maxlength="120" placeholder="Nachricht an den Streamer (tippen oder diktieren)" enterkeyhint="send"><button class="tb on" id="mSend">Senden</button></div></div>
+<div class="bat" id="bat"></div>
+<div class="foot" id="foot">Made by BlackKrocko · Folge mir gern auf Twitch &amp; YouTube</div>
+<div id="upd"><div class="sheet"><span class="k" id="updK"></span><h3 id="updT" style="margin:10px 0 4px"></h3><div class="mut" id="updW"></div><ul id="updN"></ul><div class="an"><button class="tb" id="updY">Ja, zur GitHub-Seite</button><button class="tb" id="updX">Nein</button></div></div></div>
+<div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<div id="bd"><div class="bar" id="bdBar"></div><div class="st"><div class="bx" id="bdBx"><canvas id="bdC"></canvas></div></div></div>
+<div id="tp"><div class="bar" id="tpBar"></div><div class="tx" id="tpTx"></div></div>
+<div id="warn"></div><div id="modq"></div><div id="mlock"><div class="card" id="mlockc"></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const EM={"Stream":"🔴 🎬 🎥 📹 🖥️ 🎞️ 📺 🎙️ 🎧 📡 ✅ ⏺️ ⏸️ ⏹️ ▶️ ⏭️ 🔁 👋","Audio":"🔊 🔉 🔇 🎤 🎵 🎶 🔔 📢 🥁 🎸 🎹 🎼","Spiel":"🎮 🕹️ 👾 🏆 🎯 ⚔️ 🛡️ 💀 👑 🎲 💣 🚀","Chat":"💬 😂 😎 🤣 😱 👍 👏 🔥 💚 ❤️ 🎉 🤝 🙏","Tools":"⚙️ 📸 ✂️ 📌 🗂️ ⏱️ ⏰ 💡 🔒 🔑 🌐 📁 🖱️ ⌨️ 🔌","Natur":"🐊 🌿 🐸 🌴 🍃 🌙 ⭐ ⚡ 💧 🌲 🐍 🔥"};
+const COL=["#2e7d32","#00897b","#1565c0","#6a1b9a","#ad1457","#c62828","#ef6c00","#f9a825","#39ff14","#424242","#000000","#ffffff"];
+const ACT=["Keine Aktion","OBS: Szene wechseln","OBS: Quelle an/aus","OBS: Stream starten/stoppen","OBS: Aufnahme starten/stoppen","Audioquelle stumm/laut","Tastenkürzel senden","Sound abspielen","Programm starten","Webseite öffnen","🚨 Panik-Taste (mehrere Aktionen)","OBS: Replay speichern","OBS: Replay-Puffer an/aus","OBS: Kapitelmarke setzen","OBS: Übergang wählen","OBS: Studio-Modus an/aus","OBS: Studio-Übergang auslösen","OBS: Virtuelle Kamera an/aus","OBS: Filter an/aus","OBS: Medienquelle steuern","OBS: Text ändern","OBS: Szenensammlung wechseln","OBS: Profil wechseln","Text einfügen","Sounds stoppen","Medientaste senden","Seite öffnen","Lautstärke setzen","Webseite am Tablet öffnen"];
+const PANIC=ACT[10];const MODNO=new Set(["Programm starten","Text einfügen","Twitch: Chat-Nachricht senden","Twitch: Ankündigung senden","Mods: Alle trennen (Not-Aus)"]);let EXT=/^https:/.test(location.protocol)&&!/^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname),MFIX="",MLOCK=false,MOD=false,MODC=(()=>{try{const v=+localStorage.getItem("bk-modc");if(v>=2&&v<=5)return v}catch(e){}return innerWidth<600?3:5})();
+const MEDIAK=["Play/Pause","Nächster Titel","Vorheriger Titel","Stopp","Stumm","Leiser","Lauter"];
+const TWH=" Twitch verbindest du einmalig im PC-Fenster.";
+const PAGE="Seite öffnen",WEBT="Webseite am Tablet öffnen",NOVAL=new Set([ACT[3],ACT[4],"OBS: Replay speichern","OBS: Replay-Puffer an/aus","OBS: Studio-Modus an/aus","OBS: Studio-Übergang auslösen","OBS: Virtuelle Kamera an/aus","Sounds stoppen","Mods: Alle trennen (Not-Aus)","Teleprompter öffnen","Twitch: Clip erstellen","Twitch: Chat leeren","Twitch: Raid abbrechen","Twitch: Schutzmodus an/aus","Twitch: Schutzmodus einschalten","Twitch: Werbung verschieben","Kanalpunkte: Nächste auslösen","Kanalpunkte: Belohnungen pausieren an/aus"]);
+const GROUPS=[["Szenen und Quellen",[ACT[1],ACT[2],"OBS: Filter an/aus","OBS: Medienquelle steuern","OBS: Text ändern","OBS: Übergang wählen","OBS: Studio-Modus an/aus","OBS: Studio-Übergang auslösen"]],["Stream und Aufnahme",[ACT[3],ACT[4],"OBS: Replay speichern","OBS: Replay-Puffer an/aus","OBS: Kapitelmarke setzen","Goldener Moment","OBS: Virtuelle Kamera an/aus","OBS: Szenensammlung wechseln","OBS: Profil wechseln"]],["Audio",[ACT[5],"Lautstärke setzen","Lautstärke überblenden"]],["Dieser PC",[ACT[6],"Medientaste senden",ACT[7],"Sounds stoppen","Text einfügen",ACT[8],ACT[9]]],["Tablet und Kombi",[PAGE,WEBT,"Countdown","Live-Tafel öffnen","Teleprompter öffnen",PANIC]],["Twitch: Chat",["Twitch: Chat-Nachricht senden","Twitch: Ankündigung senden","Twitch: Chat-Modus umschalten","Twitch: Chat leeren"]],["Twitch: Stream und Kanal",["Twitch: Marker setzen","Twitch: Clip erstellen","Twitch: Titel ändern","Twitch: Kategorie ändern","Twitch: Shoutout","Twitch: Raid starten","Twitch: Raid abbrechen","Twitch: Werbung starten","Twitch: Werbung verschieben"]],["Twitch: Schutz",["Twitch: Schutzmodus an/aus","Twitch: Schutzmodus einschalten","Twitch: Spoiler-Schild an/aus","Twitch: Timeout"]],["Twitch: Kanalpunkte",["Kanalpunkte: Nächste auslösen","Kanalpunkte: Belohnungen pausieren an/aus"]],["Mods",["Mods: Alle trennen (Not-Aus)"]]];
+const STEPS=[ACT[1],"Audioquelle stumm schalten","Audioquelle laut schalten","Lautstärke setzen","Lautstärke überblenden","OBS: Quelle einschalten","OBS: Quelle ausschalten","OBS: Filter an/aus","OBS: Text ändern","OBS: Medienquelle steuern","OBS: Übergang wählen","OBS: Replay speichern","OBS: Kapitelmarke setzen",ACT[3],ACT[4],"Medientaste senden",ACT[6],ACT[7],"Text einfügen",ACT[8],ACT[9],"Twitch: Schutzmodus einschalten","Twitch: Chat-Modus umschalten","Twitch: Chat-Nachricht senden","Kanalpunkte: Belohnungen pausieren an/aus","Warten (Sekunden)"];
+const VAL={[ACT[1]]:{l:"scenes",ph:"Szene"},"Audioquelle stumm schalten":{l:"audio",ph:"Audioquelle"},"Audioquelle laut schalten":{l:"audio",ph:"Audioquelle"},"OBS: Quelle einschalten":{l:"sources",ph:"Szene/Quelle"},"OBS: Quelle ausschalten":{l:"sources",ph:"Szene/Quelle"},
+ [ACT[6]]:{ph:"z. B. Strg+Alt+F13",hint:"Tasten mit + verbinden. Erlaubt: Strg, Alt, Umschalt, Win sowie Buchstaben, Zahlen, F1 bis F24, Enter, Esc, Leertaste, Tab, Pos1, Ende, Entf, Einfg, Hoch, Runter, Links, Rechts. Tipp: F13 bis F24 stören keine Spiele."},
+ [ACT[7]]:{l:"sounds",ph:"Dateiname des Sounds",hint:"Sounds fügst du im PC-Fenster unter „Sounds“ hinzu. Sie spielen auf dem PC."},
+ [ACT[8]]:{ph:"C:\\Programme\\…\\programm.exe",hint:"Voller Pfad zur Programmdatei, zum Beispiel aus Rechtsklick auf die Datei → Als Pfad kopieren (ohne Anführungszeichen geht auch). Windows-Programme wie notepad.exe gehen auch ohne Pfad. Programm-Optionen dahinter sind aus Sicherheitsgründen nicht möglich."},[ACT[9]]:{ph:"https://…",hint:"Adresse mit http:// oder https://"},
+ "OBS: Kapitelmarke setzen":{ph:"Name (kann leer bleiben)",hint:"Setzt während der Aufnahme eine Kapitelmarke (OBS 30.2 oder neuer, Format Hybrid MP4)."},
+ "OBS: Übergang wählen":{l:"transitions",ph:"Übergang",hint:"Welcher Übergang beim nächsten Szenenwechsel genutzt wird."},
+ "OBS: Filter an/aus":{l:"filters",ph:"Quelle/Filter",hint:"Schaltet einen Filter ein oder aus (Format: Quelle/Filter)."},
+ "OBS: Medienquelle steuern":{l:"media",ph:"Medienquelle",sep:"|",sel:["Abspielen","Pause","Stopp","Neustart"],hint:"Steuert eine Medien- oder VLC-Quelle in OBS."},
+ "OBS: Text ändern":{l:"texts",ph:"Textquelle",sep:"|",txt:"Neuer Text",hint:"Ändert den Text einer Textquelle in OBS. Der Quellenname darf kein | enthalten."},
+ "OBS: Szenensammlung wechseln":{l:"collections",ph:"Szenensammlung",hint:"Achtung: OBS lädt dabei alles neu."},"OBS: Profil wechseln":{l:"profiles",ph:"Profil",hint:"Achtung: Das geht nicht, während du live bist."},
+ "Text einfügen":{ph:"Text, der eingefügt wird",hint:"Fügt den Text dort ein, wo am PC gerade der Cursor ist (z. B. in Discord). Das Fenster muss dafür im Vordergrund sein. Die Zwischenablage wird dabei überschrieben. Für Texte direkt in OBS nimm „OBS: Text ändern“."},
+ "Lautstärke setzen":{l:"audio",ph:"Audioquelle",sep:"|",txt:"Prozent (0 bis 100)",hint:"Setzt die Lautstärke einer Audioquelle fest, z. B. Musik auf 20."},
+ "Lautstärke überblenden":{l:"audio",ph:"Audioquelle",sep:"|",txt:"Zielwert und Sekunden, z. B. 20 3",hint:"Gleitet sanft zum Zielwert statt zu springen. Erst der Zielwert in Prozent, dann die Dauer in Sekunden. „20 3“ heißt: in 3 Sekunden auf 20 %."},
+ "Medientaste senden":{sel:MEDIAK,hint:"Wirkt wie die Taste einer Multimedia-Tastatur (z. B. für Spotify)."},
+ [WEBT]:{ph:"https://…",hint:"Öffnet die Adresse hier auf dem Tablet in einem neuen Tab (z. B. den Twitch-Chat: https://www.twitch.tv/popout/DEINKANAL/chat). „Webseite öffnen“ dagegen öffnet sie am PC."},
+ "Live-Tafel öffnen":{l:"scenes",ph:"Eigene Tafel-Szene (leer lassen = keine)",hint:"Leer: Die Tafel liegt als Browser-Quelle über deinen Szenen und ist nur sichtbar, solange das Zeichenfeld offen ist. Mit Szene: Beim Öffnen wechselt OBS in diese Szene und beim Schließen zurück in die vorherige."},
+ "Twitch: Chat-Nachricht senden":{ph:"Nachricht, z. B. !discord oder ein Hinweis",hint:"Schreibt als du in deinen Twitch-Chat."+TWH},
+ "Twitch: Ankündigung senden":{ph:"Text der Ankündigung",hint:"Hervorgehobene Nachricht im Chat."+TWH},
+ "Twitch: Marker setzen":{ph:"Beschreibung (kann leer bleiben)",hint:"Setzt einen Marker im Stream, den du später im Twitch-Video-Manager findest. Geht nur, während du live bist."+TWH},
+ "Twitch: Werbung starten":{sel:["30","60","90","120","150","180"],hint:"Länge in Sekunden. Nur für Affiliates und Partner, und nur während du live bist."+TWH},
+ "Twitch: Titel ändern":{ph:"Neuer Stream-Titel",hint:"Setzt den Titel deines Streams."+TWH},
+ "Twitch: Kategorie ändern":{ph:"Spiel oder Kategorie, z. B. Just Chatting",hint:"BK TabPad sucht die Kategorie bei Twitch und nimmt den besten Treffer."+TWH},
+ "Twitch: Shoutout":{ph:"Kanalname",hint:"Shoutout für einen festen Kanal. Geht nur, während du live bist."+TWH},
+ "Twitch: Chat-Modus umschalten":{sel:["Nur Emotes","Nur Follower","Nur Abonnenten","Langsamer Modus"],hint:"Jeder Tipp schaltet den Modus an oder wieder aus."+TWH},
+ "Twitch: Schutzmodus an/aus":{hint:"Schaltet den Schutzmodus von Twitch an oder aus: strengere Chat-Regeln auf einen Schlag, zum Beispiel bei einem Hass-Raid. Welche Regeln gelten, stellst du bei Twitch im Mod-Bereich unter Schutzmodus ein."+TWH},
+ "Twitch: Schutzmodus einschalten":{hint:"Schaltet den Schutzmodus nur ein, nie aus. Gedacht als Schritt in der Panik-Taste."+TWH},
+ "Twitch: Werbung verschieben":{hint:"Schiebt die nächste automatische Werbung um 5 Minuten. Twitch erlaubt das nur einige Male, wie oft noch, zeigt das Widget „Werbe-Timer“."+TWH},
+ "Kanalpunkte: Nächste auslösen":{hint:"Löst die älteste Einlösung in der Kanalpunkte-Warteschlange aus. Belohnungen legst du im PC-Fenster an."+TWH},
+ "Kanalpunkte: Belohnungen pausieren an/aus":{hint:"Pausiert alle Belohnungen, die BK TabPad angelegt hat, zum Beispiel während eines Story-Dialogs. Zuschauer können sie dann nicht einlösen. Nochmal tippen hebt die Pause auf."+TWH},
+ "Twitch: Spoiler-Schild an/aus":{ph:"Begriffe mit Komma, z. B. Verräter, Endboss, Name",hint:"Ein Tipp trägt die Begriffe bei Twitch als blockiert ein: Nachrichten damit erscheinen gar nicht im Chat. Nochmal tippen nimmt sie wieder heraus. Dazu kommt ein kurzer Hinweis im Chat. Für dich und deine Mods gilt die Sperre nicht."+TWH},
+ "Twitch: Raid starten":{ph:"Kanalname",hint:"Vor dem Raid prüft BK TabPad den Kanal: Grün heißt live und Chat offen, Gelb heißt live mit eingeschränktem Chat, Rot heißt offline. Die Taste zeigt die Farbe auch vorab an."+TWH},
+ "Twitch: Timeout":{ph:"Twitch-Name (kann leer bleiben)",hint:"Beim Drücken öffnet sich ein Fenster: Namen eintippen oder aus dem Chat antippen, Dauer von 1 bis 60 Minuten wählen, optional einen Grund."+TWH},
+ "Twitch: Timeout (10 Minuten)":{ph:"Twitch-Name",hint:"Ältere Taste. Wähle besser „Twitch: Timeout“."+TWH},
+ "Countdown":{ph:"Sekunden, z. B. 300",sep:"|",txt:"Szene danach (leer lassen = keine)",l2:"scenes",hint:"Tippen startet den Countdown auf der Taste, nochmal tippen bricht ab. Am Ende vibriert das Tablet. Mit einer Szene dahinter wechselt OBS am Ende automatisch dorthin, zum Beispiel nach 300 Sekunden Pause zurück zu „Game“."},
+ "Goldener Moment":{ph:"Notiz (kann leer bleiben)",hint:"Sichert den Replay-Puffer, setzt eine Kapitelmarke und schreibt eine Zeile in Highlights.txt im Aufnahme-Ordner. Was gerade nicht läuft, wird übersprungen."},
+ [PAGE]:{pages:true,hint:"Wechselt auf dem Tablet zu einer anderen Seite. So baust du Ordner."},
+ "Warten (Sekunden)":{ph:"Sekunden, z. B. 5",hint:"Nur für die Panik-Taste. Danach laufen die Schritte im Hintergrund weiter."}};
+const defVal=a=>{const sp=VAL[a];if(!sp)return"";if(sp.pages)return"⬅ Zurück";if(sp.sel&&!sp.sep)return sp.sel[0];if(sp.sel&&sp.sep)return sp.sep+sp.sel[0];return""};
+const splitV=(sp,v)=>{v=v||"";const i=sp.sep?v.indexOf(sp.sep):-1;return i<0?[v,""]:[v.slice(0,i),v.slice(i+sp.sep.length)]};
+function vctl(a,val,id){const sp=VAL[a];if(!sp)return"";const lst=sp.l&&LISTS&&LISTS[sp.l],pt=splitV(sp,val),A=n=>`data-vk="${id}" data-part="${n}"`;
+  const sel=(o,c,n,ex)=>`<select ${A(n)}>${ex||""}${o.map(x=>`<option${x==c?" selected":""}>${esc(x)}</option>`).join("")}</select>`;let o="";
+  if(sp.pages)o=sel(["⬅ Zurück",...S.pages.map(q=>q.name)],pt[0]||"⬅ Zurück",0);
+  else if(sp.sel&&!sp.sep)o=sel(sp.sel,pt[0]||sp.sel[0],0);
+  else if(sp.l==="sounds"&&lst&&lst.length)o=sel(lst,pt[0],0,`<option value="">– Sound wählen –</option>`);
+  else o=`<input ${A(0)} value="${esc(pt[0])}" placeholder="${esc(sp.ph||"")}" maxlength="300"${sp.l&&lst&&lst.length?` list="dl_${sp.l}"`:""}>`;
+  if(sp.sep)o+=sp.sel?`<div style="margin-top:6px">${sel(sp.sel,pt[1]||sp.sel[0],1)}</div>`:`<input ${A(1)} value="${esc(pt[1])}" placeholder="${esc(sp.txt||"")}" maxlength="300" style="margin-top:6px"${sp.l2&&LISTS&&LISTS[sp.l2]&&LISTS[sp.l2].length?` list="dl_${sp.l2}"`:""}>`;
+  return o}
+function vread(id,a){const sp=VAL[a];if(!sp)return"";const g=n=>{const el=document.querySelector(`[data-vk="${id}"][data-part="${n}"]`);return el?el.value:""};return sp.sep?g(0)+sp.sep+g(1):g(0)}
+const dls=()=>Object.keys(LISTS||{}).filter(k=>Array.isArray(LISTS[k])).map(k=>`<datalist id="dl_${k}">${LISTS[k].map(v=>`<option value="${esc(v)}">`).join("")}</datalist>`).join("");
+const shortA=a=>a.replace(/^(OBS|Twitch|Kanalpunkte|Mods): /,"");
+const grpOf=a=>GROUPS.findIndex(g=>g[1].includes(a));
+const grpOpts=a=>{const gi=grpOf(a);return`<option value=""${gi<0?" selected":""}>Keine Aktion</option>`+GROUPS.map((g,i)=>`<option value="${i}"${i===gi?" selected":""}>${esc(g[0])} →</option>`).join("")};
+const actOpts=a=>{const gi=grpOf(a);if(gi<0)return`<option value="${esc(ACT[0])}" selected>–</option>`;return GROUPS[gi][1].map(x=>`<option value="${esc(x)}"${x===a?" selected":""}>${esc(shortA(x))}</option>`).join("")};
+const groupedOpts=cur=>`<option${cur==ACT[0]?" selected":""}>${ACT[0]}</option>`+GROUPS.map(g=>`<optgroup label="${g[0]}">${g[1].map(a=>`<option${a==cur?" selected":""}>${a}</option>`).join("")}</optgroup>`).join("");
+const KIND={[ACT[1]]:"scenes",[ACT[2]]:"sources",[ACT[5]]:"audio"};
+const HINT={[PANIC]:"",[ACT[1]]:"Wähle die Szene aus der Liste oder trage den Namen selbst ein.",[ACT[2]]:"Wähle die Quelle aus der Liste oder trage sie selbst ein (Szene/Quelle).",[ACT[3]]:"Der Wert bleibt leer.",[ACT[4]]:"Der Wert bleibt leer.",[ACT[5]]:"Wähle die Audioquelle aus der Liste oder trage den Namen selbst ein.",[ACT[6]]:"Kommt in einer späteren Version.",[ACT[7]]:"Kommt in einer späteren Version.",[ACT[8]]:"Voller Pfad zur Programmdatei (.exe).",[ACT[9]]:"Adresse mit http:// oder https://"};
+const vib=p=>{if(S.vib!==false)try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+function fb(ok,b){vib(ok?20:[40,60,40]);if(S.vib===false||!b)return;b.classList.add(ok?"okf":"errf");setTimeout(()=>b.classList.remove("okf","errf"),500)}
+const NAV=[];
+function gotoPage(v){let i;if(v==="⬅ Zurück"||!v){if(!NAV.length){toast("Keine vorherige Seite");return}i=NAV.pop()}else{i=S.pages.findIndex(q=>q.name===v);if(i<0){toast("Seite „"+v+"“ gibt es nicht mehr");return}if(i!==S.cur)NAV.push(S.cur)}
+  if(i>=S.pages.length)i=0;S.cur=i;save();render()}
+let LISTS=null,edId=0,armed=null,obsState="pc";
+const needConfirm=d=>d.confirm===true||((d.action===ACT[3]||d.action===PANIC||d.action==="OBS: Szenensammlung wechseln"||d.action==="OBS: Profil wechseln"||d.action==="Twitch: Werbung starten"||d.action==="Twitch: Chat leeren")&&d.confirm!==false);
+const GUIDE=[["pictogramm-1.png", "1. In OBS oben im Menü auf „Werkzeuge“ klicken."], ["pictogramm-2.png", "2. Dort „WebSocket-Servereinstellungen“ wählen."], ["pictogramm-3.png", "3. „WebSocket-Server aktivieren“ und „Authentifizierung aktivieren“ anhaken und ein Passwort festlegen. Dann auf „Verbindungsinformationen anzeigen“ klicken."], ["pictogramm-4.png", "4. Beim „Serverpasswort“ auf „Kopieren“ klicken."], ["pictogramm-5.png", "5. Im PC-Fenster von BK TabPad das Passwort in das Feld einfügen und auf „Speichern und testen“ klicken. Es sollte „OBS verbunden“ erscheinen."]];
+const guideHtml=()=>`<div class="guide">${GUIDE.map(g=>`<div><p>${g[1]}</p><img src="${api("/img/"+g[0])}" alt=""></div>`).join("")}</div>`;
+const GR={"8 × 8 (64 Felder)":[8,8],"16 × 4 (64 Felder)":[16,4],"8 × 4 (32 Felder)":[8,4],"6 × 4 (24 Felder)":[6,4],"4 × 3 (12 Felder)":[4,3]};
+const mk=(label,icon,color,action,value)=>({label,icon,color,action,value});
+/* Passendes BK-Icon nach OBS-Namen vorschlagen (deutsche und englische Standardnamen) */
+function autoIcon(a,v){const n=String(v||"").toLowerCase();if(!n)return"";
+  if(a===ACT[1]){
+    if(/starting|^start\b|gleich\s*(geht|los)|beginn|countdown|warte|bald/.test(n))return"bk:starting-soon";
+    if(/intro|einleitung|opener/.test(n))return"bk:intro";
+    if(/outro|ende|abspann|bye|see\s*you|tsch|abschied|bis\s*bald/.test(n))return"bk:outro";
+    if(/brb|be\s*right|pause|bin\s*gleich|gleich\s*zur/.test(n))return"bk:brb";
+    if(/chat|talk|plausch|quatsch/.test(n))return"bk:just-chatting";
+    if(/game|gaming|gameplay|spiel|zock/.test(n))return"bk:game"}
+  if(a===ACT[5]){
+    if(/desktop.{0,3}audio.{0,3}2|audio.{0,3}2$/.test(n))return"bk:desktop-audio-2";
+    if(/desktop|game\s*audio|spielton/.test(n))return"bk:desktop-audio-1";
+    if(/mik|mic|aux|voice|sprach/.test(n))return"bk:mikrofon"}
+  return""}
+/* Starter-Deck: die 6 Standard-Szenen und 3 Audiotasten sind von Anfang an da und werden beim ersten OBS-Kontakt auf die echten OBS-Namen abgestimmt */
+function starter(){const cells={};
+  [["Starting Soon","starting-soon"],["Intro","intro"],["Game","game"],["Just Chatting","just-chatting"],["Be Right Back","brb"],["See You Soon","outro"]].forEach((x,i)=>cells["0_"+i]={label:x[0],icon:"bk:"+x[1],color:COL[i],action:ACT[1],value:x[0],auto:x[0]});
+  [["Mikrofon","mikrofon","Mikrofon-/AUX-Audio"],["Desktop 1","desktop-audio-1","Desktop-Audio"],["Desktop 2","desktop-audio-2","Desktop-Audio 2"]].forEach((x,i)=>cells["1_"+i]={label:x[0],icon:"bk:"+x[1],color:COL[9],action:ACT[5],value:x[2],auto:x[2]});
+  return cells}
+function def(){return{cols:8,rows:8,cur:0,starter:true,pages:[{name:"Hauptseite",cells:starter(),widgets:[]}]}}
+let mapBusy=false;
+async function starterMap(){if(!S.starter||mapBusy)return;mapBusy=true;try{const L=await refreshLists();if(!L.ok||!L.scenes)return;let n=0;
+  Object.values(S.pages[0].cells).forEach(c=>{if(!c||!c.auto||c.value!==c.auto)return;
+    const list=c.action===ACT[1]?L.scenes:L.audio||[];const m=list.find(x=>autoIcon(c.action,x)===c.icon);if(m){c.value=m;n++}delete c.auto});
+  S.starter=false;save();render();toast(n?"Starter-Tasten an deine OBS-Namen angepasst ("+n+")":"Starter-Tasten angelegt")}catch(e){}finally{mapBusy=false}}
+function load(){try{const j=localStorage.getItem("deck-v1");if(j)return JSON.parse(j)}catch(e){}return def()}
+const T=new URLSearchParams(location.search).get("t")||(()=>{try{return localStorage.getItem("deck-t")}catch(e){}})()||"";
+try{localStorage.setItem("deck-t",T)}catch(e){}
+const PROF=(()=>{try{return localStorage.getItem("bk-prof")||""}catch(e){return""}})();
+const cfgUrl=()=>api("/api/config"+(PROF?"?p="+encodeURIComponent(PROF):""));
+try{const l=document.createElement("link");l.rel="manifest";l.href="/manifest.json?t="+encodeURIComponent(T);document.head.appendChild(l)}catch(e){}
+const DEV=(()=>{let d="";try{d=localStorage.getItem("bk-dev")||""}catch(e){}if(!/^[a-z0-9]{10,40}$/.test(d)){const a=new Uint8Array(12);(window.crypto||window.msCrypto).getRandomValues(a);d=[...a].map(x=>(x%36).toString(36)).join("");try{localStorage.setItem("bk-dev",d)}catch(e){}}return d})();
+const api=p=>p+(p.includes("?")?"&":"?")+"t="+encodeURIComponent(T)+"&d="+DEV;
+let st;function save(){if(MOD)return;clearTimeout(st);st=setTimeout(()=>fetch(cfgUrl(),{method:"POST",body:JSON.stringify(S)}).catch(()=>toast("Keine Verbindung zum PC")),400)}
+let ICONS=[];
+const BK=[["mikrofon","Mikrofon"],["desktop-audio-1","Desktop-Audio 1"],["desktop-audio-2","Desktop-Audio 2"],["starting-soon","Starting Soon"],["intro","Intro"],["game","Game"],["just-chatting","Just Chatting"],["brb","Gleich zurück"],["outro","Outro"]];
+const ic=(i,c)=>i&&i.startsWith("bk:")?`<img class="bk" src="${api("/img/bk-"+encodeURIComponent(i.slice(3))+".png")}" alt="" draggable="false">`:i&&i.startsWith("img:")?`<img${c?` class="${c}"`:""} src="${api("/icons/"+encodeURIComponent(i.slice(4)))}" alt="" draggable="false">`:esc(i||"");
+const isFull=d=>d.full&&d.icon&&d.icon.startsWith("img:");
+function keyBtn(k,d){return isFull(d)?`<button class="k full" data-k="${k}">${ic(d.icon,"f")}${d.showLabel&&d.label?`<span class="lb">${esc(d.label)}</span>`:""}</button>`:`<button class="k${d.nobg?" nobg":""}" data-k="${k}" style="${d.nobg?"color:var(--tx)":`background:${d.color};color:${fg(d.color)}`}"><span class="i">${ic(d.icon)}</span><span>${esc(d.label||"")}</span></button>`}
+let S=def(),edit=false,wlk;
+const fg=c=>{const n=parseInt(c.slice(1),16);return((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000>150?"#14171a":"#fff"};
+/* Bildschirm wach halten: Wake Lock (nur bei https/localhost), sonst unsichtbares stummes Endlosvideo (auch für alte Tablets und http im WLAN) */
+let nsV=null;
+function nsStart(){try{if(S.keepAwake===false)return;if(!nsV){nsV=document.createElement("video");nsV.setAttribute("playsinline","");nsV.setAttribute("webkit-playsinline","");nsV.setAttribute("muted","");nsV.muted=true;nsV.loop=true;nsV.setAttribute("aria-hidden","true");nsV.style.cssText="position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1";nsV.innerHTML='<source src="data:video/webm;base64,GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAKyEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHYTbuMU6uEElTDZ1OsggEeTbuMU6uEHFO7a1OsggKc7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsirXsYMPQkBNgI1MYXZmNjAuMTYuMTAwV0GNTGF2ZjYwLjE2LjEwMESJiECfQAAAAAAAFlSua8GuAQAAAAAAADjXgQFzxYhHCLKe38oYH5yBACK1nIN1bmSIgQCGhVZfVlA4g4EBI+ODhAvrwgDgibCBELqBEJqBAhJUw2f8c3OgY8CAZ8iaRaOHRU5DT0RFUkSHjUxhdmY2MC4xNi4xMDBzc9ZjwItjxYhHCLKe38oYH2fIoUWjh0VOQ09ERVJEh5RMYXZjNjAuMzEuMTAyIGxpYnZweGfIoUWjiERVUkFUSU9ORIeTMDA6MDA6MDIuMDAwMDAwMDAwAB9DtnVA9+eBAKOjgQAAgBACAJ0BKhAAEAAARwiFhYiFhIgCAgAMDWAA/v+rUICjlYEAyACxAQABEBAAGAAYWC/0AAgAAKOVgQGQALEBAAEQEAAYABhYL/QACAAAo5WBAlgAsQEAARAQABgAGFgv9AAIAACjlYEDIACxAQABEBAAGAAYWC/0AAgAAKOVgQPoALEBAAEQEAAYABhYL/QACAAAo5WBBLAAsQEAARAQABgAGFgv9AAIAACjlYEFeACxAQABEBAUYABhYL/QACAAAKOVgQZAALEBAAEQEAAYABhYL/QACAAAo5WBBwgAsQEAARAQABgAGFgv9AAIAAAcU7trkbuPs4EAt4r3gQHxggGf8IED" type="video/webm"><source src="data:video/mp4;base64,AAAAJGZ0eXBpc29tAAACAGlzb21pc282aXNvMmF2YzFtcDQxAAAC5W1vb3YAAABsbXZoZAAAAAAAAAAAAAAAAAAAA+gAAAAAAAEAAAEAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAHndHJhawAAAFx0a2hkAAAAAwAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAQAAAAAAQAAAAEAAAAAABg21kaWEAAAAgbWRoZAAAAAAAAAAAAAAAAAAAKAAAAAAAVcQAAAAAAC1oZGxyAAAAAAAAAAB2aWRlAAAAAAAAAAAAAAAAVmlkZW9IYW5kbGVyAAAAAS5taW5mAAAAFHZtaGQAAAABAAAAAAAAAAAAAAAkZGluZgAAABxkcmVmAAAAAAAAAAEAAAAMdXJsIAAAAAEAAADuc3RibAAAAKJzdHNkAAAAAAAAAAEAAACSYXZjMQAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAQABAASAAAAEgAAAAAAAAAARVMYXZjNjAuMzEuMTAyIGxpYngyNjQAAAAAAAAAAAAAABj//wAAACxhdmNDAULAHv/hABVnQsAe2nsBEAAAAwAQAAADAKDxYuoBAARozg/IAAAAEHBhc3AAAAABAAAAAQAAABBzdHRzAAAAAAAAAAAAAAAQc3RzYwAAAAAAAAAAAAAAFHN0c3oAAAAAAAAAAAAAAAAAAAAQc3RjbwAAAAAAAAAAAAAAKG12ZXgAAAAgdHJleAAAAAAAAAABAAAAAQAAAAAAAAAAAAAAAAAAAGJ1ZHRhAAAAWm1ldGEAAAAAAAAAIWhkbHIAAAAAAAAAAG1kaXJhcHBsAAAAAAAAAAAAAAAALWlsc3QAAAAlqXRvbwAAAB1kYXRhAAAAAQAAAABMYXZmNjAuMTYuMTAwAAAAmG1vb2YAAAAQbWZoZAAAAAAAAAABAAAAgHRyYWYAAAAkdGZoZAAAADkAAAABAAAAAAAAAwkAAAgAAAACgwEBAAAAAAAUdGZkdAEAAAAAAAAAAAAAAAAAAEB0cnVuAAACBQAAAAoAAACgAgAAAAAAAoMAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAALcbWRhdAAAAm0GBf//adxF6b3m2Ui3lizYINkj7u94MjY0IC0gY29yZSAxNjQgcjMxMDggMzFlMTlmOSAtIEguMjY0L01QRUctNCBBVkMgY29kZWMgLSBDb3B5bGVmdCAyMDAzLTIwMjMgLSBodHRwOi8vd3d3LnZpZGVvbGFuLm9yZy94MjY0Lmh0bWwgLSBvcHRpb25zOiBjYWJhYz0wIHJlZj0xIGRlYmxvY2s9MTowOjAgYW5hbHlzZT0weDE6MHgxIG1lPWhleCBzdWJtZT0yIHBzeT0xIHBzeV9yZD0xLjAwOjAuMDAgbWl4ZWRfcmVmPTAgbWVfcmFuZ2U9MTYgY2hyb21hX21lPTEgdHJlbGxpcz0wIDh4OGRjdD0wIGNxbT0wIGRlYWR6b25lPTIxLDExIGZhc3RfcHNraXA9MSBjaHJvbWFfcXBfb2Zmc2V0PTAgdGhyZWFkcz0xIGxvb2thaGVhZF90aHJlYWRzPTEgc2xpY2VkX3RocmVhZHM9MCBucj0wIGRlY2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MCB3ZWlnaHRwPTAga2V5aW50PTI1MCBrZXlpbnRfbWluPTUgc2NlbmVjdXQ9NDAgaW50cmFfcmVmcmVzaD0wIHJjX2xvb2thaGVhZD0xMCByYz1jcmYgbWJ0cmVlPTEgY3JmPTIzLjAgcWNvbXA9MC42MCBxcG1pbj0wIHFwbWF4PTY5IHFwc3RlcD00IGlwX3JhdGlvPTEuNDAgYXE9MToxLjAwAIAAAAAOZYiEBH///w9FAAEqv4AAAAAFQZogEfUAAAAFQZpAEfUAAAAFQZpgEfUAAAAFQZqAEfUAAAAFQZqgEfUAAAAFQZrAEfUAAAAFQZrgEfUAAAAFQZsAEPUAAAAFQZsgP9QAAABDbWZyYQAAACt0ZnJhAQAAAAAAAAEAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAwkBAQEAAAAQbWZybwAAAAAAAABD" type="video/mp4">';document.body.appendChild(nsV)}if(nsV.paused){const pr=nsV.play();if(pr&&pr.catch)pr.catch(()=>{})}}catch(e){}}
+function nsStop(){try{if(nsV)nsV.pause()}catch(e){}}
+let wlSince=0,wlRel=0;
+/* Warnung kurz bevor der Bildschirm-Timeout des Tablets greift (Wert stellt der Nutzer ein, auslesen geht im Browser nicht) */
+let lastAct=Date.now(),toOn=false;
+function toWarn(on){if(on===toOn)return;toOn=on;let b=document.getElementById("toW");if(!b){b=document.createElement("div");b.id="toW";b.textContent="⚠ Bildschirm geht gleich aus – hier tippen";document.body.appendChild(b)}b.classList.toggle("on",on);if(on){b.classList.remove("bl");void b.offsetWidth;b.classList.add("bl");try{navigator.vibrate&&navigator.vibrate([200,150,200])}catch(e){}}}
+["pointerdown","keydown","touchstart"].forEach(t=>document.addEventListener(t,()=>{lastAct=Date.now();if(toOn)toWarn(false)},true));
+setInterval(()=>{const m=+S.scrTo||0;if(!m||document.hidden){if(toOn)toWarn(false);return}const lead=Math.min(120,m*60*0.25)*1000,idle=Date.now()-lastAct;if(idle>=m*60000+5000){lastAct=Date.now();if(toOn)toWarn(false);return}toWarn(idle>=m*60000-lead)},2000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)lastAct=Date.now()});
+async function wl(){try{if(S.keepAwake===false)return;if(navigator.wakeLock){if(!wlk){wlk=await navigator.wakeLock.request("screen");wlSince=Date.now();wlk.addEventListener("release",()=>{wlk=null;wlSince=0;wlRel++;if(!document.hidden&&S.keepAwake!==false)setTimeout(wl,1000)})}}else nsStart()}catch(e){nsStart()}}
+/* Manche Geräte (z. B. Samsung) geben die Sperre nach einer Weile still wieder frei: regelmäßig prüfen und neu anfordern */
+setInterval(()=>{if(S.keepAwake!==false&&!document.hidden&&navigator.wakeLock&&!wlk)wl()},15000);
+document.addEventListener("pointerdown",()=>{if(S.keepAwake!==false&&!wlk)nsStart()},true);
+/* Hilfe, wenn der Bildschirm trotzdem ausgeht: passende Schritte je nach Gerät, mit Kopier-Knöpfen */
+function cpTxt(t){try{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;left:-9999px";document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);const ok=document.execCommand("copy");a.remove();toast(ok?"Kopiert ✓":"Bitte von Hand abschreiben");}catch(e){toast("Bitte von Hand abschreiben")}}
+function awakeHelp(){const ua=navigator.userAgent,fire=/Silk|KF[A-Z]{2,}/.test(ua),ios=/iPad|iPhone|Macintosh/.test(ua)&&"ontouchend"in document,sam=/SamsungBrowser/.test(ua),andr=/Android/.test(ua),org=location.origin,FL="chrome://flags/#unsafely-treat-insecure-origin-as-secure";
+  const ok=!!wlk;let h="";
+  if(ok)h=`<p>✅ Dieses Gerät hält den Bildschirm gerade selbst wach${wlSince?" (seit "+Math.max(1,Math.round((Date.now()-wlSince)/60000))+" Min.)":""}.${wlRel?" Das Gerät hat die Sperre bisher "+wlRel+"× freigegeben, BK TabPad hat sie jedes Mal neu angefordert.":""}</p><p class="mut">Geht der Bildschirm trotzdem aus: Energiesparmodus aus? Bei Samsung zusätzlich Einstellungen → Akku → Hintergrundnutzung: Chrome unter „Nie schlafende Apps“ eintragen.</p>`;
+  else if(fire)h=`<p>Fire-Tablets lassen sich am zuverlässigsten so wach halten:</p><ol><li>Einstellungen → Gerätoptionen → Info zum Fire-Tablet → 7× schnell auf <b>Seriennummer</b> tippen, bis die Entwickleroptionen aktiviert sind.</li><li>Einstellungen → Gerätoptionen → <b>Entwickleroptionen</b> → <b>Aktiv lassen</b> einschalten.</li><li>Tablet beim Streamen ans <b>Ladekabel</b>. Nur dann bleibt der Bildschirm zuverlässig an.</li></ol>`;
+  else if(ios)h=`<ol><li>Einstellungen → Anzeige &amp; Helligkeit → <b>Automatische Sperre</b> → <b>Nie</b>.</li><li>Nach dem Stream wieder zurückstellen, damit der Akku länger hält.</li></ol>`;
+  else if(andr)h=`<p><b>Empfohlen (am Ladekabel):</b></p><ol><li>Einstellungen → ${sam?"Tablet-Info → Softwareinformationen":"Über das Tablet"} → 7× schnell auf <b>Buildnummer</b> tippen, bis „Entwicklermodus aktiviert“ erscheint.</li><li>Einstellungen → <b>Entwickleroptionen</b> (ganz unten) → <b>Aktiv lassen</b> einschalten.</li><li>Tablet beim Streamen ans <b>Ladekabel</b>. Nur dann bleibt der Bildschirm zuverlässig an.</li></ol>
+    <p><b>Ohne Ladekabel:</b> Zuerst den <b>Energiesparmodus</b> ausschalten (Wisch von oben → Energiesparen). Reicht das nicht:</p>${sam?`<p><b>Wichtig:</b> Öffne BK TabPad dafür in <b>Chrome</b>, nicht in Samsung Internet. Den Link findest du im PC-Fenster.</p>`:""}<p>Chrome erlaubt das Wachhalten im Heimnetz erst nach einer einmaligen Einstellung:</p>
+    <ol><li>Diese Adresse kopieren und in Chromes Adresszeile einfügen:<div class="row" style="margin:6px 0"><code style="flex:1;word-break:break-all">${esc(FL)}</code><button class="tb" data-cp="${esc(FL)}">Kopieren</button></div></li>
+    <li>Ins Textfeld bei „Insecure origins treated as secure“ diese Adresse eintragen:<div class="row" style="margin:6px 0"><code style="flex:1;word-break:break-all">${esc(org)}</code><button class="tb" data-cp="${esc(org)}">Kopieren</button></div></li>
+    <li>Rechts daneben <b>Enabled</b> wählen und unten auf <b>Neu starten</b> tippen.</li><li>BK TabPad wieder öffnen. Fertig.</li></ol>
+    <p class="mut">Das gilt nur für diese eine Adresse. Ändert sich die Adresse deines PCs, trägst du sie dort neu ein. Ohne Ladekabel verbraucht ein dauerhaft heller Bildschirm mehr Akku.</p>`;
+  else h=`<p>Stelle in den Einstellungen deines Geräts den Bildschirm-Timeout auf den höchsten Wert oder „Nie“.</p>`;
+  show(`<h2>🔆 Bildschirm wach halten</h2>${h}<div class="row end"><button class="tb on" id="xx">Schließen</button></div>`,ev=>{const t=ev.target.closest("button");if(!t)return;if(t.id=="xx")return closeOv();if(t.dataset.cp)cpTxt(t.dataset.cp)})}
+document.addEventListener("click",ev=>{if(ev.target&&ev.target.id==="sKaH"){ev.stopPropagation();awakeHelp()}},true);
+/* Kam das Tablet aus dem Ruhezustand zurück, obwohl wach halten an ist? Dann einmal Hilfe anbieten */
+let hidAt=0;document.addEventListener("visibilitychange",()=>{if(document.hidden){hidAt=Date.now();return}
+  if(hidAt&&Date.now()-hidAt>45000&&S.keepAwake!==false&&!wlk&&!window.isSecureContext&&!MOD&&!edit){let seen=false;try{seen=localStorage.getItem("bk-awakehint")==="1"}catch(e){}
+    if(!seen&&!$("#ov").classList.contains("on")){try{localStorage.setItem("bk-awakehint","1")}catch(e){}setTimeout(()=>{show(`<h2>🔆 Ist der Bildschirm ausgegangen?</h2><p>Dann blockiert dein Browser das Wachhalten. Mit einer einmaligen Einstellung bleibt der Bildschirm an.</p><div class="row end"><button class="tb" id="xx">Nein, alles gut</button><button class="tb on" id="awH">Zeig mir wie</button></div>`,ev=>{const t=ev.target.closest("button");if(!t)return;if(t.id=="xx")return closeOv();if(t.id=="awH")awakeHelp()})},800)}}
+  hidAt=0});
+setInterval(()=>{try{if(S.keepAwake===false||wlk||document.hidden)return;if(!nsV)return;if(nsV.paused||nsV.ended||nsV.readyState<2){try{nsV.load()}catch(e){}const p=nsV.play();if(p&&p.catch)p.catch(()=>{})}}catch(e){}},4000);
+function applyTheme(){document.documentElement.dataset.theme=S.theme==="Hell"?"light":S.theme==="Grau"?"grey":"dark"}
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),m.length>40?4500:2000)}
+function render(){
+  applyTheme();const P=S.pages[S.cur];
+  $("#tabs").style.display=(S.hideTabs&&!edit)?"none":"";
+  $("#tabs").innerHTML=S.pages.map((p,i)=>`<button class="tb${i==S.cur?" on":""}" data-p="${i}">${esc(p.name)}</button>`).join("")+(S.pages.length<8?`<button class="tb" data-p="new">＋ Seite</button>`:"");
+  const g=$("#grid");g.style.setProperty("--c",S.cols);g.style.setProperty("--r",S.rows);g.className="grid"+(edit?" ed":"");
+  if(MOD){g.className="grid modg";g.style.setProperty("--c",MODC);g.style.setProperty("--wh",({2:340,3:300,4:260,5:230}[MODC]||300)+"px");
+    const ks=Object.keys(P.cells).filter(k=>P.cells[k]).sort((a,b)=>{const x=a.split("_").map(Number),y=b.split("_").map(Number);return x[0]-y[0]||x[1]-y[1]});
+    const items=modItems(P,ks);if(ARR)g.className+=" arr";
+    g.innerHTML=items.map(id=>{if(id[0]==="k")return keyBtn(id.slice(2),P.cells[id.slice(2)]).replace("<button ",`<button data-o="${id}" `);const w=(P.widgets||[]).find(v=>"w:"+v.id===id),x=w.type&&w.type!=="meters";return`<div class="wg${x?" wgx":""}" data-o="${id}" data-w="${w.id}">${x?wgxHtml(w):"<canvas></canvas>"}</div>`}).join("");
+    $("#bArr").textContent=ARR?"✅ Fertig":"↕";
+    $("#empty").style.display="none";if(!ks.length&&!(P.widgets||[]).length)g.innerHTML='<div class="mut" style="grid-column:1/-1;padding:20px;text-align:center">Für dich sind auf dieser Seite noch keine Tasten freigegeben.</div>';
+    fit();meterSync();previewSync();chatSync();applyState();return}
+  let h="";const WG=wgList(P),cov=new Set();WG.forEach(w=>{for(let yy=w.y;yy<w.y+w.h;yy++)for(let xx=w.x;xx<w.x+w.w;xx++)cov.add(yy+"_"+xx)});
+  for(let y=0;y<S.rows;y++)for(let x=0;x<S.cols;x++){const k=y+"_"+x,d=P.cells[k];if(cov.has(k))continue;
+    h+=d?keyBtn(k,d):`<button class="k empty" data-k="${k}">${edit?"＋":""}</button>`}
+  h+=WG.map(w=>{const x=w.type&&w.type!=="meters";return`<div class="wg${x?" wgx":""}" data-w="${w.id}" style="grid-column:${w.x+1}/span ${w.w};grid-row:${w.y+1}/span ${w.h}">${x?wgxHtml(w):"<canvas></canvas>"}<button class="wdel" data-wdel="${w.id}" title="Widget entfernen">✕</button></div>`}).join("");
+  g.innerHTML=h;
+  $("#empty").style.display=(!Object.keys(P.cells).length&&!WG.length&&!edit)?"flex":"none";
+  meterSync();previewSync();chatSync();applyState();
+  $("#bEdit").textContent=edit?"✅ Fertig":"✏️ Bearbeiten";
+  $("#bEdit").classList.toggle("on",edit);
+  fit();
+}
+function show(html,h){$("#sheet").innerHTML=html;$("#sheet").onclick=h||(ev=>{if(ev.target.id=="xx")closeOv()});$("#ov").classList.add("on")}
+function closeOv(){$("#ov").classList.remove("on")}
+$("#ov").onclick=ev=>{if(ev.target.id=="ov")closeOv()};
+$("#tabs").onclick=ev=>{const b=ev.target.closest("[data-p]");if(!b)return;const p=b.dataset.p;
+  if(p=="new"){S.pages.push({name:"Seite "+(S.pages.length+1),cells:{}});S.cur=S.pages.length-1}else S.cur=+p;save();render()};
+$("#grid").onclick=ev=>{if(MOD&&ARR){const el=ev.target.closest("[data-o]");if(el)arrTap(el);return}const wg=ev.target.closest(".wg");if(wg){wl();return widgetClick(ev,wg)}const b=ev.target.closest(".k");if(!b)return;wl();const k=b.dataset.k,d=S.pages[S.cur].cells[k];
+  if(edit)return openEd(k);
+  if(!d||!d.action||d.action===ACT[0])return;
+  if(d.action===PAGE){vib(10);gotoPage(d.value);return}
+  if(d.action==="Countdown"||d.action==="Live-Tafel öffnen"||d.action==="Teleprompter öffnen"){vib(10);const go=()=>{if(d.action==="Countdown")cdTap(k,d);else if(d.action==="Live-Tafel öffnen")bdOpen(d);else tpOpen()};
+    if(!MOD||(d.action==="Countdown"&&CDS[S.cur+":"+k]))return go(); // Mods fragen erst den PC, ob die Taste eine Bestätigung braucht
+    fetch(api("/api/press"),{method:"POST",body:JSON.stringify({action:d.action,value:d.value||""})}).then(r=>r.json()).then(j=>{if(j.ok&&j.grant)go();else toast(j.ok?"⏳ "+(j.note||"Wartet auf Bestätigung"):j.error||"Fehler")}).catch(()=>toast("Keine Verbindung"));return}
+  if(d.action===WEBT){vib(10);if(!/^https?:\/\//i.test(d.value||"")){toast("Adresse muss mit http:// oder https:// beginnen");return}try{window.open(d.value,"_blank")}catch(e){toast("Das Tablet hat das Öffnen blockiert")}return}
+  if(/^Twitch: /.test(d.action)&&obsState!=="pc"){}else
+  if(S.lockNoObs!==false&&obsState!=="ok"){toast(obsState==="pc"?"Keine Verbindung zum PC.":"OBS läuft nicht. Taste gesperrt.");return}
+  if(askOn(d)){vib(10);askSheet(d);return}
+  if(d.action==="Twitch: Raid starten"){vib(10);raidSheet(d);return}
+  if(needConfirm(d)&&!(armed&&armed.k===k&&Date.now()-armed.t<3000)){armed={k,t:Date.now()};vib(10);b.classList.add("arm");setTimeout(()=>b.classList.remove("arm"),3000);toast("Nochmal tippen zum Auslösen");return}
+  armed=null;b.classList.remove("arm");
+  fetch(api("/api/press"),{method:"POST",body:JSON.stringify(d.action===PANIC?{action:"Panik-Taste",value:d.steps||[]}:{action:d.action,value:d.value,tr:d.tr||undefined})}).then(r=>r.json()).then(j=>{fb(j.ok,b);toast(j.ok?"✓ "+(j.note||d.label):j.error||"Fehler");setTimeout(poll,350)}).catch(()=>toast("Keine Verbindung zum PC"))};
+let ARR=false,arrSel=null;
+function modOrd(){try{return JSON.parse(localStorage.getItem("bk-modord")||"{}")||{}}catch(e){return{}}}
+function modItems(P,ks){const all=ks.map(k=>"k:"+k).concat((P.widgets||[]).map(w=>"w:"+w.id)),o=(modOrd()[P.name]||[]).filter(id=>all.includes(id));return o.concat(all.filter(id=>!o.includes(id)))}
+$("#bArr").onclick=()=>{ARR=!ARR;arrSel=null;render();if(ARR)toast("Tippe ein Feld an, dann das Feld, mit dem es den Platz tauschen soll")};
+function arrTap(el){const id=el.dataset.o;if(!arrSel){arrSel=id;el.classList.add("sel");return}
+  if(arrSel!==id){const P=S.pages[S.cur],it=[...document.querySelectorAll("#grid [data-o]")].map(e=>e.dataset.o),a=it.indexOf(arrSel),b=it.indexOf(id);
+    if(a>=0&&b>=0){[it[a],it[b]]=[it[b],it[a]];const o=modOrd();o[P.name]=it;try{localStorage.setItem("bk-modord",JSON.stringify(o))}catch(e){}}}
+  arrSel=null;vib(10);render()}
+$("#bSz").onclick=()=>{MODC=MODC<=2?5:MODC-1;try{localStorage.setItem("bk-modc",MODC)}catch(e){}render();toast("Größe: "+MODC+" Tasten pro Reihe")};
+let LK=(()=>{try{return localStorage.getItem("bk-lk")==="1"}catch(e){return false}})(),lkArm=0;
+function lkUI(){document.body.classList.toggle("lk",LK);$("#bLk").textContent=LK?"🔒":"🔓";$("#bLk").classList.toggle("on",LK)}
+$("#bLk").onclick=()=>{if(LK&&Date.now()-lkArm>3000){lkArm=Date.now();toast("Zum Entsperren noch einmal tippen");return}LK=!LK;lkArm=0;try{localStorage.setItem("bk-lk",LK?"1":"0")}catch(e){}if(LK&&edit){edit=false;render()}lkUI();toast(LK?"🔒 Bearbeiten gesperrt":"🔓 Bearbeiten wieder möglich")};
+lkUI();
+$("#bEdit").onclick=()=>{if(LK)return;edit=!edit;render()};
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function fsUI(){const on=!!fsEl();$("#bFs").textContent=on?"🗗":"⛶";$("#bFs").title=on?"Vollbild beenden":"Vollbild";$("#bFs").classList.toggle("on",on)}
+$("#bFs").onclick=()=>{try{if(fsEl()){const x=document.exitFullscreen||document.webkitExitFullscreen;const r=x&&x.call(document);if(r&&r.catch)r.catch(()=>{})}
+  else{const d=document.documentElement,r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);if(r&&r.catch)r.catch(()=>toast("Vollbild geht hier nicht. Nutze „Zum Startbildschirm hinzufügen“."))}}catch(e){toast("Vollbild geht hier nicht. Nutze „Zum Startbildschirm hinzufügen“.")}setTimeout(fsUI,300)};
+document.addEventListener("fullscreenchange",fsUI);document.addEventListener("webkitfullscreenchange",fsUI);
+function openEd(k){
+  const P=S.pages[S.cur];let cat="BK-Set",dm=false;
+  const e=Object.assign(mk("","","#2e7d32",ACT[0],""),P.cells[k]);
+  const valBlock=()=>{const a=e.action;if(!a||a===ACT[0])return"";
+    const cf=`<label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="eCf" style="width:auto"${needConfirm(e)?" checked":""}> Sicherheitsabfrage: zweimal tippen zum Auslösen</label>`;
+    if(a===PANIC){const st=e.steps||(e.steps=[]);if(!st.length)st.push({a:STEPS[0],v:""});
+      return`<div class="mut" style="margin-top:12px">Eine Taste, mehrere Aktionen. Sie laufen von oben nach unten. Geht ein Schritt schief, laufen die anderen trotzdem weiter. Mit „Warten“ kannst du Zeitverzögerungen einbauen (die Schritte laufen dann im Hintergrund).</div>${dls()}
+      ${st.map((s,i)=>`<div class="stp"><div class="row"><b style="flex:0 0 auto">${i+1}.</b><select data-si="${i}" data-f="a">${STEPS.map(n=>`<option${n==s.a?" selected":""}>${n}</option>`).join("")}</select><button class="tb del" data-sdel="${i}" style="flex:0 0 auto">✕</button></div>${VAL[s.a]?`<div style="margin-top:6px">${vctl(s.a,s.v||"","s"+i)}</div><div class="mut" style="margin-top:4px">${esc(VAL[s.a].hint||"")}</div>`:""}</div>`).join("")}
+      ${st.length<12?`<button class="tb" id="sAdd" style="margin-top:8px">＋ Schritt hinzufügen</button>`:""}
+      <div class="mut" style="margin-top:6px">Tipp Spotify: Medientaste „Play/Pause“ setzt die zuletzt gespielte Musik fort. Spotify muss dafür laufen.</div>`+cf}
+    if(VAL[a]&&!KIND[a])return`<label>Wert</label>${dls()}${vctl(a,e.value||"","m")}<div class="mut" style="margin-top:4px">${esc(VAL[a].hint||"")}</div>`+cf;
+    if(NOVAL.has(a))return`<div class="mut" style="margin-top:12px">Der Wert bleibt leer.</div>`+cf;
+    const kd=KIND[a],ls=kd&&LISTS&&LISTS[kd],has=!!(ls&&ls.length),missing=has&&e.value&&!ls.includes(e.value),manual=!has||e.manual||missing;let f;
+    if(has&&!manual)f=`<select id="eV"><option value="">– bitte wählen –</option>${ls.map(v=>`<option${v==e.value?" selected":""}>${esc(v)}</option>`).join("")}<option value="__manual__">✎ Anderen Namen selbst eintragen …</option></select>`;
+    else f=`<input id="eV" value="${esc(e.value)}" placeholder="Name genau wie in OBS">`+(has?`<button class="tb" id="eList" style="margin-top:6px">Aus der Liste wählen</button>`:"");
+    const note=!kd?"":!has?(LISTS===null?"Liste wird aus OBS geladen …":"OBS ist nicht erreichbar. Trage den Namen selbst ein."):missing?`⚠ „${esc(e.value)}“ gibt es in der aktuellen OBS-Szenensammlung nicht. Prüfe den Namen oder wähle ihn aus der Liste.`:"";
+    return`<label>Wert${f}</label><div class="mut" style="margin-top:4px">${esc(HINT[a]||"")} ${note}</div>`+cf};
+  const sync=()=>{const g=id=>$(id)&&$(id).value;e.label=g("#eL")??e.label;e.icon=g("#eI")??e.icon;e.action=g("#eA")??e.action;e.value=g("#eV")??e.value};
+  const pv=()=>{const p=$("#pv");if(isFull(e)){p.className="k pv full";p.style.background="";p.style.color="";p.innerHTML=ic(e.icon,"f")+(e.showLabel&&e.label?`<span class="lb">${esc(e.label)}</span>`:"")}else{p.className="k pv"+(e.nobg?" nobg":"");p.style.background=e.nobg?"":e.color;p.style.color=e.nobg?"var(--tx)":fg(e.color);p.innerHTML=`<span class="i">${ic(e.icon)}</span><span>${esc(e.label)}</span>`}};
+  const draw=()=>{show(`<h2>Taste bearbeiten</h2>${P.cells[k]?"":`<button class="tb" id="eWg" style="margin-bottom:10px">📊 Stattdessen: Widget hier einfügen (Pegel, Regler, Vorschau …)</button>`}
+  <div class="row"><div class="k pv" id="pv"></div><label style="margin:0">Beschriftung<input id="eL" maxlength="14" value="${esc(e.label)}"></label></div>
+  <label>Farbe</label><div class="sw">${COL.map(c=>`<button class="s${c==e.color?" on":""}" data-c="${c}" style="background:${c}"></button>`).join("")}<input type="color" id="eC" value="${e.color}"></div>
+  <label>Tastenhintergrund</label><div class="row"><button class="tb${e.nobg?"":" on"}" id="eBg1">Mit Farbe</button><button class="tb${e.nobg?" on":""}" id="eBg0">Ohne Hintergrund</button></div>
+  <label>Symbol</label><div class="cats">${["BK-Set"].concat(Object.keys(EM),"Eigene").map(n=>`<button class="tb${n==cat?" on":""}" data-cat="${n}">${n}</button>`).join("")}</div>
+  ${cat=="Eigene"?`<div class="row" style="margin-top:8px"><button class="tb" id="eAdd">＋ Bild hinzufügen</button><button class="tb${dm?" on":""}" id="eDel">🗑 Bilder löschen</button></div>${dm?`<div class="mut" style="margin-top:6px">Tippe auf ein Bild, um es zu löschen.</div>`:""}${ICONS.length?"":`<div class="mut" style="margin-top:6px">Noch keine eigenen Bilder.</div>`}<input type="file" id="eFile" accept="image/*" multiple hidden>`:""}<div class="ic" style="margin-top:8px">${(cat=="Eigene"?ICONS.map(f=>"img:"+f):cat=="BK-Set"?BK.map(b=>"bk:"+b[0]):EM[cat].split(" ")).map(i=>`<button data-i="${i}" class="${i==e.icon?"on":""}">${ic(i)}</button>`).join("")}</div>
+  ${e.icon&&e.icon.startsWith("img:")?`<label>Darstellung</label><div class="row"><button class="tb${e.full?" on":""}" id="eFull">Ganzes Bild</button><button class="tb${e.full?"":" on"}" id="eSym">Symbol auf Farbe</button></div>${e.full?`<label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="eLb"${e.showLabel?" checked":""} style="width:auto"> Beschriftung auf dem Bild zeigen</label>`:""}`:""}<label>Eigenes Symbol (Emoji oder Zeichen)<input id="eI" maxlength="60" value="${esc(e.icon)}"></label>
+  <div class="row" style="flex-wrap:wrap;gap:8px"><label style="flex:1 1 150px;margin-top:0">Bereich<select id="eG">${grpOpts(e.action)}</select></label><label style="flex:1.4 1 180px;margin-top:0">Aktion<select id="eA"${grpOf(e.action)<0?" disabled":""}>${actOpts(e.action)}</select></label></div>
+  ${valBlock()}
+  ${ASKA.has(e.action)?`<label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="eAsk"${(e.ask!==undefined?e.ask:askDef(e.action))?" checked":""} style="width:auto"> Beim Drücken nachfragen (frei eintippen)</label><div class="mut">An: Es öffnet sich ein Fenster, der Text von oben ist schon eingetragen und lässt sich ändern. Aus: Die Taste sendet sofort den festen Text.${isTmo(e.action)?" Mods können mit einer freigegebenen Timeout-Taste immer frei einen Namen und die Dauer wählen.":" Für Mods sendet die Taste immer den festen Text."}</div>`:""}
+  ${MODNO.has(e.action)||!e.action||e.action===ACT[0]?(MODNO.has(e.action)?`<div class="mut" style="margin-top:8px">🔒 Diese Aktion ist für Mods immer gesperrt.</div>`:""):e.action===PANIC&&(e.steps||[]).some(x=>x&&MODNO.has(x.a))?`<div class="mut" style="margin-top:8px">🔒 Diese Panik-Taste enthält einen Schritt, der für Mods gesperrt ist. Deshalb kann sie nicht für Mods freigegeben werden.</div>`:`<label>Mod-Zugriff</label><div class="row"><button class="tb${e.mod?" on":""}" id="eMod">${e.mod?"✓ Mod darf diese Taste nutzen":"Mod darf diese Taste nutzen"}</button></div>${e.mod?`<label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="eMa" style="width:auto"${e.modAsk?" checked":""}> Nur mit meiner Bestätigung: Der Mod fragt an, ich erlaube am Deck</label>`:""}`}
+  ${e.action===ACT[1]?`<label>Übergang nur für diese Taste<select id="eTr"><option value="">Wie in OBS eingestellt</option>${((LISTS&&LISTS.transitions)||[]).concat(e.tr&&!((LISTS&&LISTS.transitions)||[]).includes(e.tr)?[e.tr]:[]).map(n=>`<option${e.tr===n?" selected":""}>${esc(n)}</option>`).join("")}</select></label>`:""}
+  ${ALT.has(e.action)?`<label>Zweites Aussehen, wenn ${e.action===ACT[5]?"die Quelle stumm ist":e.action===ACT[1]?"die Szene aktiv ist":"die Funktion läuft"} (alles optional)</label><div class="row"><input id="eI2" maxlength="8" placeholder="Symbol, z. B. 🔇" value="${esc(e.icon2||"")}" style="flex:1"><input id="eL2" maxlength="14" placeholder="Beschriftung" value="${esc(e.label2||"")}" style="flex:2"><input id="eC2" type="color" value="${e.color2||e.color||"#b71c1c"}" style="flex:0 0 52px"><button class="tb" id="eC2x" title="Zweite Farbe entfernen">✕</button></div>`:""}
+  ${e.action==="Live-Tafel öffnen"?`<div class="mut" style="margin-top:8px">Öffnet ein Zeichenfeld. Was du malst, erscheint live im Stream. Dafür fügst du in OBS einmalig eine Browser-Quelle hinzu. Die Adresse steht im PC-Fenster unter „Live-Tafel“.</div>`:""}
+  ${e.action==="Teleprompter öffnen"?`<div class="mut" style="margin-top:8px">Öffnet einen Lauftext für Stichpunkte oder Sponsor-Texte. Gibst du die Taste für Mods frei, können sie den Text aus der Ferne ändern.</div>`:""}
+  <div class="row"><button class="tb" id="eDup">⧉ Duplizieren</button><button class="tb" id="eTest">▶ Jetzt testen</button></div>
+  <div class="row end"><button class="tb del" id="eD">Leeren</button><button class="tb" id="xx">Abbrechen</button><button class="tb on" id="eS">Speichern</button></div>`,ev=>{
+    const t=ev.target.closest("button");if(!t)return;sync();
+    if(t.dataset.c){e.color=t.dataset.c;delete e.nobg;draw()}
+    else if(t.dataset.cat){cat=t.dataset.cat;draw()}
+    else if(t.dataset.i){if(dm&&cat=="Eigene")delIcon(t.dataset.i.slice(4),e,draw);else{e.icon=t.dataset.i;if(e.icon.startsWith("img:")&&e.full===undefined)e.full=true;draw()}}
+    else if(t.id=="sAdd"){e.steps.push({a:STEPS[0][0],v:""});draw()}
+    else if(t.dataset.sdel!==undefined){e.steps.splice(+t.dataset.sdel,1);draw()}
+    else if(t.id=="eWg"){widgetChooser(k)}
+    else if(t.id=="eList"){e.manual=false;e.value="";draw()}
+    else if(t.id=="eC2x"){delete e.color2;draw()}
+    else if(t.id=="eMod"){if(e.mod){delete e.mod;delete e.modAsk}else e.mod=true;draw()}
+    else if(t.id=="eBg1"){delete e.nobg;draw()}
+    else if(t.id=="eBg0"){e.nobg=true;e.full=false;draw()}
+    else if(t.id=="eFull"){e.full=true;delete e.nobg;draw()}
+    else if(t.id=="eSym"){e.full=false;draw()}
+    else if(t.id=="eAdd")$("#eFile").click();
+    else if(t.id=="eDel"){dm=!dm;draw()}
+    else if(t.id=="xx")closeOv();
+    else if(t.id=="eDup"){if(!(e.label||e.icon)){toast("Die Taste ist noch leer");return}let fr=null;for(let r=0;r<S.rows&&!fr;r++)for(let c=0;c<S.cols&&!fr;c++){const q=r+"_"+c;if(q!==k&&!P.cells[q]&&!wgCovers(P,r,c))fr=q}
+      if(!fr){toast("Auf dieser Seite ist kein Feld mehr frei");return}delete e.manual;P.cells[k]=e;P.cells[fr]=JSON.parse(JSON.stringify(e));save();closeOv();render();toast("Taste dupliziert")}
+    else if(t.id=="eTest"){if(!e.action||e.action===ACT[0]){toast("Wähle zuerst eine Aktion");return}if(e.action===PAGE||e.action===WEBT){toast("Diese Aktion läuft nur am Tablet, teste sie nach dem Speichern");return}
+      toast("Test läuft …");fetch(api("/api/press"),{method:"POST",body:JSON.stringify(e.action===PANIC?{action:"Panik-Taste",value:e.steps||[]}:{action:e.action,value:e.value})}).then(r=>r.json()).then(j=>toast(j.ok?"✓ Test erfolgreich"+(j.note?": "+j.note:""):"✗ "+(j.error||"Fehler"))).catch(()=>toast("Keine Verbindung zum PC"))}
+    else if(t.id=="eD"){delete P.cells[k];save();closeOv();render()}
+    else if(t.id=="eS"){delete e.manual;if(e.label||e.icon)P.cells[k]=e;else delete P.cells[k];save();closeOv();render()}});
+    const stp=el=>{const i=el.dataset.si;if(i===undefined||!e.steps||!e.steps[i])return false;e.steps[i].a=el.value;e.steps[i].v=defVal(el.value);return true};
+    const vup=el=>{const id=el.dataset.vk;if(id==="m")e.value=vread("m",e.action);else{const i=+id.slice(1);if(e.steps&&e.steps[i])e.steps[i].v=vread(id,e.steps[i].a)}};let prevA=e.action;
+    $("#sheet").oninput=ev=>{const ti=ev.target.id;if(ti=="eI2"){if(ev.target.value)e.icon2=ev.target.value;else delete e.icon2;return}if(ti=="eL2"){if(ev.target.value)e.label2=ev.target.value;else delete e.label2;return}if(ti=="eC2"){e.color2=ev.target.value;return}if(ti=="eTr"||ti=="eMa")return;if(ev.target.dataset.vk){vup(ev.target);return}if(ev.target.dataset.si!==undefined)return;if(ev.target.id=="eC"){e.color=ev.target.value;delete e.nobg}sync();pv()};
+    $("#sheet").onchange=async ev=>{if(ev.target.id=="eAsk"){e.ask=ev.target.checked;return}if(ev.target.id=="eTr"){if(ev.target.value)e.tr=ev.target.value;else delete e.tr;return}if(ev.target.id=="eMa"){if(ev.target.checked)e.modAsk=true;else delete e.modAsk;return}if(/^e[ILC]2$/.test(ev.target.id))return;if(ev.target.id=="eV"&&ev.target.value!="__manual__"){sync();const ai=!e.icon&&autoIcon(e.action,e.value);if(ai){const st=$("#sheet").scrollTop;e.icon=ai;draw();$("#sheet").scrollTop=st;return}}if(ev.target.dataset.vk){vup(ev.target);return}if(ev.target.dataset.si!==undefined){const st=$("#sheet").scrollTop;stp(ev.target);draw();$("#sheet").scrollTop=st;return}if(ev.target.id=="eV"&&ev.target.value=="__manual__"){const st=$("#sheet").scrollTop;ev.target.value="";sync();e.manual=true;e.value="";draw();$("#sheet").scrollTop=st;const i=$("#eV");if(i)i.focus();return}if(ev.target.id=="eLb"){sync();e.showLabel=ev.target.checked;pv();return}if(ev.target.id=="eCf"){e.confirm=ev.target.checked;return}if(ev.target.id=="eG"){const v=ev.target.value;$("#eA").innerHTML=v===""?`<option value="${esc(ACT[0])}" selected>–</option>`:GROUPS[+v][1].map(x=>`<option value="${esc(x)}">${esc(shortA(x))}</option>`).join("")}if(ev.target.id=="eA"||ev.target.id=="eG"){const st=$("#sheet").scrollTop;sync();if(e.action!==prevA){prevA=e.action;e.value=defVal(e.action);e.manual=false;if(e.action===PANIC&&!(e.steps&&e.steps.length))e.steps=[{a:STEPS[0],v:""}]}draw();$("#sheet").scrollTop=st;return}if(ev.target.id!="eFile")return;sync();const n=await addIcons(ev.target.files);if(n){e.icon="img:"+n;if(e.full===undefined)e.full=true}draw()};pv()};
+  const my=++edId;refreshLists().then(()=>{if(my===edId&&$("#eA")){const st=$("#sheet").scrollTop;sync();draw();$("#sheet").scrollTop=st}});
+  draw();
+}
+$("#bSet").onclick=()=>{setTimeout(()=>fetch(api("/api/profiles")).then(r=>r.json()).then(l=>{const s=$("#sPf");if(s)s.innerHTML=["Standard",...l].map(n=>`<option${n===(PROF||"Standard")?" selected":""}>${esc(n)}</option>`).join("")}).catch(()=>{}),50);const P=S.pages[S.cur],cur=Object.keys(GR).find(n=>GR[n][0]==S.cols&&GR[n][1]==S.rows);
+  show(`<h2>Einstellungen</h2>
+  <label>Raster<select id="sG">${Object.keys(GR).map(n=>`<option${n==cur?" selected":""}>${n}</option>`).join("")}</select></label>
+  <label>Name dieser Seite<input id="sN" maxlength="16" value="${esc(P.name)}"></label>
+  <label>Diese Seite automatisch öffnen, wenn OBS auf diese Szene wechselt<select id="sAu"><option value="">Nie (aus)</option>${((LISTS&&LISTS.scenes)||[]).concat(P.auto&&!((LISTS&&LISTS.scenes)||[]).includes(P.auto)?[P.auto]:[]).map(n=>`<option${P.auto===n?" selected":""}>${esc(n)}</option>`).join("")}</select></label>
+  <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="sMw" style="width:auto"${S.micWarn!==false?" checked":""}> Warnen, wenn das Mikrofon stumm ist, während ich live bin oder aufnehme</label>
+  <label>Mikrofon für die Warnung<select id="sMs"><option value="">Automatisch erkennen</option>${Object.keys((LAST&&LAST.mutes)||{}).map(n=>`<option${S.micSrc===n?" selected":""}>${esc(n)}</option>`).join("")}</select></label>
+  <label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin-top:14px"><input type="checkbox" id="sRn" style="width:auto"${RENC.on?" checked":""}> Wird in OBS eine Szene oder Quelle umbenannt, benennt BK TabPad die Taste automatisch mit (Funktion und Beschriftung)</label><label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin-top:10px"><input type="checkbox" id="sLk" style="width:auto"${S.lockNoObs!==false?" checked":""}> Tasten sperren, solange OBS nicht läuft</label><label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin-top:10px"><input type="checkbox" id="sVb" style="width:auto"${S.vib!==false?" checked":""}> Vibration und Aufleuchten beim Tippen</label><label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin-top:10px"><input type="checkbox" id="sHt" style="width:auto"${!!S.hideTabs?" checked":""}> Seitenreiter ausblenden (nützlich für Ordner-Tasten)</label><label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin-top:10px"><input type="checkbox" id="sKa" style="width:auto"${S.keepAwake!==false?" checked":""}> Bildschirm wach halten</label><button class="tb" id="sKaH" style="margin-top:6px">❓ Bildschirm geht trotzdem aus?</button>
+  <label>Warnung, bevor der Bildschirm ausgeht<select id="sTo"><option value="0"${!S.scrTo?" selected":""}>Aus</option>${[1,2,5,10,15,30].map(m=>`<option value="${m}"${S.scrTo==m?" selected":""}>Bildschirm-Timeout meines Tablets: ${m} Min.</option>`).join("")}</select></label><div class="mut">BK TabPad kann den Timeout deines Tablets nicht selbst auslesen. Stell hier denselben Wert ein wie in den Tablet-Einstellungen (Anzeige → Bildschirm-Timeout). Kurz vorher blinkt dann eine rote Warnung. Ein Tipp aufs Tablet setzt die Zeit zurück.</div>
+  <label>Darstellung<select id="sTh"><option${S.theme!=="Hell"&&S.theme!=="Grau"?" selected":""}>Dunkel</option><option${S.theme==="Grau"?" selected":""}>Grau</option><option${S.theme==="Hell"?" selected":""}>Hell</option></select></label>
+  <label>Layout-Profil dieses Geräts<select id="sPf"><option>${PROF?esc(PROF):"Standard"}</option></select></label>
+  <div class="row"><input id="sPn" placeholder="Neues Profil, z. B. Tablet 2" maxlength="20"><button class="tb" id="sPa" style="flex:0 0 auto">Anlegen</button></div>
+  <div class="mut" style="margin-top:4px">Jedes Profil hat sein eigenes Layout. Ein neues Profil startet mit einer Kopie des aktuellen Layouts.</div>
+  <div class="row" style="margin-top:12px"><button class="tb" id="sPx">⬇ Nur diese Seite speichern</button><button class="tb" id="sPi">⬆ Seite hinzufügen</button><input type="file" id="sPif" accept=".json,application/json" hidden></div>
+  <div class="mut" style="margin-top:4px">Eine einzelne Seite als Datei, zum Weitergeben an andere Streamer. Eigene Bilder sind nicht enthalten, Emojis und das BK-Set schon.</div>
+  <details style="margin-top:12px"><summary style="cursor:pointer;color:var(--ac)">Als App auf den Startbildschirm legen</summary><div class="mut" style="margin-top:6px">Chrome (Android): Menü mit den drei Punkten, dann „Zum Startbildschirm hinzufügen“. Silk (Fire-Tablet): Menü, dann „Zum Startbildschirm hinzufügen“ oder Lesezeichen. iPhone/iPad (Safari): Teilen-Symbol, dann „Zum Home-Bildschirm“. Danach startest du BK TabPad per Symbol, ohne den Code neu zu scannen.</div></details>
+  <div class="row" style="margin-top:12px"><button class="tb" id="sEx">⬇ Layout sichern</button><button class="tb" id="sIm">⬆ Layout laden</button><input type="file" id="sImf" accept=".json,application/json" hidden></div>
+  <div class="mut" style="margin-top:4px">Eigene Bilder liegen auf dem PC und werden nicht mitgesichert.</div>
+  <div class="mut" style="margin-top:6px">Akku-Warnung: ${navigator.getBattery?"verfügbar":"auf diesem Gerät nicht verfügbar"}</div>
+  <label>Pegel-Qualität (Audio-Widget)<select id="sQ">${Object.keys(MQ).map(n=>`<option${(S.meterQ||"Normal")==n?" selected":""}>${n}</option>`).join("")}</select></label>
+  <div class="row" style="margin-top:12px"><button class="tb" id="sMods">🛡 Mods: Freigaben und Protokoll</button></div>
+  <div class="row" style="margin-top:12px"><button class="tb" id="sWg">📊 Widget hinzufügen (Pegel, Regler, Vorschau …)</button></div>
+  <div class="row" style="margin-top:12px"><button class="tb" id="sSc">Szenen aus OBS als Tasten anlegen</button></div>
+  <div class="row end"><button class="tb del" id="sR">Alles zurücksetzen</button>${S.pages.length>1?`<button class="tb del" id="sD">Seite löschen</button>`:""}<button class="tb on" id="xx">Fertig</button></div>`,ev=>{
+    const id=ev.target.id;if(id=="xx")closeOv();
+    else if(id=="sSc")scenesToKeys();
+    else if(id=="sEx"){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="bk-tabpad-layout.json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+    else if(id=="sIm")$("#sImf").click();
+    else if(id=="sPi")$("#sPif").click();
+    else if(id=="sPx"){const pg=JSON.parse(JSON.stringify(P));delete pg.auto;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({app:"BKTabPad-Seite",cols:S.cols,rows:S.rows,page:pg})],{type:"application/json"}));a.download="bk-tabpad-seite-"+(P.name||"seite").replace(/[^A-Za-z0-9ÄÖÜäöüß_-]+/g,"_")+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+    else if(id=="sPa"){const n=($("#sPn").value||"").replace(/[^A-Za-z0-9ÄÖÜäöüß _-]+/g,"").trim().slice(0,20);if(!n){toast("Bitte einen Namen eintragen");return}
+      fetch(api("/api/config?p="+encodeURIComponent(n)),{method:"POST",body:JSON.stringify(S)}).then(()=>{try{localStorage.setItem("bk-prof",n)}catch(e){}location.reload()}).catch(()=>toast("Keine Verbindung zum PC"))}
+    else if(id=="sMods")modSheet();
+    else if(id=="sWg")widgetChooser();
+    else if(id=="sD"&&confirm("Diese Seite löschen?")){S.pages.splice(S.cur,1);S.cur=0;save();closeOv();render()}
+    else if(id=="sR"&&confirm("Alle Tasten und Seiten zurücksetzen?")){S=def();save();closeOv();render()}});
+  $("#sheet").onchange=ev=>{if(ev.target.id=="sAu"){if(ev.target.value)P.auto=ev.target.value;else delete P.auto;save()}if(ev.target.id=="sMw"){S.micWarn=ev.target.checked;save();warnUI(LAST)}if(ev.target.id=="sMs"){S.micSrc=ev.target.value;save();warnUI(LAST)}if(ev.target.id=="sG"){[S.cols,S.rows]=GR[ev.target.value];save();render()}if(ev.target.id=="sLk"){S.lockNoObs=ev.target.checked;save();setDot(obsState)}if(ev.target.id=="sQ"){S.meterQ=ev.target.value;save();meterSync()}
+    if(ev.target.id=="sVb"){S.vib=ev.target.checked;save();if(S.vib)vib(30)}
+    if(ev.target.id=="sHt"){S.hideTabs=ev.target.checked;save();render()}
+    if(ev.target.id=="sTo"){S.scrTo=+ev.target.value||0;save();lastAct=Date.now();toWarn(false);return}if(ev.target.id=="sKa"){S.keepAwake=ev.target.checked;save();if(S.keepAwake)wl();else{if(wlk){try{wlk.release()}catch(e){}wlk=null}nsStop()}}
+    if(ev.target.id=="sRn"){RENC.on=ev.target.checked;renSave()}
+    if(ev.target.id=="sTh"){S.theme=ev.target.value;save();applyTheme()}
+    if(ev.target.id=="sPf"){const v=ev.target.value;try{if(v==="Standard")localStorage.removeItem("bk-prof");else localStorage.setItem("bk-prof",v)}catch(e){}location.reload()}
+    if(ev.target.id=="sPif"){const f=ev.target.files[0];if(!f)return;f.text().then(t=>{let o;try{o=JSON.parse(t)}catch(e){toast("Das ist keine gültige Seiten-Datei");return}
+      if(!o||o.app!=="BKTabPad-Seite"||!o.page||typeof o.page.cells!=="object"){toast("Das ist keine BK-TabPad-Seite");return}
+      const pg={name:String(o.page.name||"Import").slice(0,16),cells:{},widgets:[]};let skip=0,off=0;const RISK=/Programm starten|Tastenkürzel senden|Text einfügen|Webseite öffnen/;
+      for(const k in o.page.cells){const m=/^(\d+)_(\d+)$/.exec(k),c=o.page.cells[k];if(!m||!c||+m[1]>=S.rows||+m[2]>=S.cols){skip++;continue}const n=Object.assign({},c);delete n.mod;delete n.modAsk;if(RISK.test(n.action||"")){n.action=ACT[0];n.value="";off++}if(n.action===PANIC){const b=(n.steps||[]).length;n.steps=(n.steps||[]).filter(x=>x&&!RISK.test(x.a||""));if(n.steps.length<b)off++}pg.cells[k]=n}
+      for(const w of o.page.widgets||[]){if(w&&w.x+w.w<=S.cols&&w.y+w.h<=S.rows){const n=Object.assign({},w,{id:"w"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)});delete n.mod;pg.widgets.push(n)}else skip++}
+      let nm=pg.name,i=2;while(S.pages.some(q=>q.name===nm))nm=pg.name.slice(0,13)+" "+i++;pg.name=nm;S.pages.push(pg);S.cur=S.pages.length-1;save();closeOv();render();toast("Seite „"+nm+"“ hinzugefügt"+(skip?", "+skip+" Felder passten nicht ins Raster":"")+(off?", "+off+" Tasten mit PC-Aktionen wurden zur Sicherheit geleert":""))});ev.target.value="";return}
+    if(ev.target.id=="sImf"){const f=ev.target.files[0];if(!f)return;f.text().then(t=>{let o;try{o=JSON.parse(t)}catch(e){toast("Das ist keine gültige Layout-Datei");return}
+      if(!o||!Array.isArray(o.pages)||!o.pages.length||typeof o.cols!=="number"){toast("Das ist keine gültige Layout-Datei");return}
+      if(!confirm("Das aktuelle Layout wird durch die Datei ersetzt. Fortfahren?"))return;
+      const RISK=/^(Programm starten|Tastenkürzel senden|Text einfügen|Webseite öffnen)$/,rk=[];for(const pg of o.pages)for(const c of Object.values(pg.cells||{})){if(!c)continue;if(RISK.test(c.action||""))rk.push([c,null]);for(const st of c.steps||[])if(st&&RISK.test(st.a||""))rk.push([c,st])}
+      if(rk.length&&!confirm("Die Datei enthält "+rk.length+" Tasten, die auf dem PC etwas ausführen (Programm, Tastenkürzel, Text, Webseite).\n\nNur behalten, wenn die Datei von dir selbst stammt.\nOK = behalten, Abbrechen = diese Tasten leeren.")){for(const [c,st] of rk){if(st){st.a="Warten (Sekunden)";st.v="0"}else{c.action=ACT[0];c.value=""}}}
+      for(const pg of o.pages)for(const c of Object.values(pg.cells||{}))if(c){delete c.mod;delete c.modAsk}
+      S=o;S.cur=0;save();closeOv();render();toast("Layout geladen")})}};
+  $("#sheet").oninput=ev=>{if(ev.target.id=="sN"){P.name=ev.target.value||"Seite";save();render()}}};
+$("#bHelp").onclick=()=>show(`<h2>Mit dem PC verbinden</h2>
+  <p class="mut">So verbindest du Tablet und PC:</p>
+  <ol>
+  <li><b>BK TabPad auf dem PC starten.</b> Im PC-Fenster stehen Link und QR-Code.</li>
+  <li><b>PC und Tablet ins gleiche WLAN</b> bringen (nicht ins Gästenetz).</li>
+  <li><b>Link im Tablet-Browser öffnen</b> (Silk, Chrome oder Safari).</li>
+  <li><b>Als App ablegen:</b> iPad: Teilen → „Zum Home-Bildschirm“. Android und Fire: Browser-Menü → „Zum Startbildschirm hinzufügen“.</li>
+  <li><b>OBS verbinden</b> (am PC, einmalig): siehe Bildanleitung unten.</li>
+  <li><b>Tasten belegen:</b> „Bearbeiten“ antippen, eine Taste wählen und die Aktion einstellen.</li>
+  </ol>
+  <h3 style="margin:18px 0 6px">OBS verbinden in 5 Schritten</h3>
+  ${guideHtml()}
+  <p class="mut">Tipp: Bildschirm-Timeout am Tablet auf „nie“ stellen und das Ladekabel anstecken.</p>
+  <div class="row end"><button class="tb on" id="xx">Verstanden</button></div>`);
+async function prep(f){const url=URL.createObjectURL(f),im=new Image();im.src=url;await im.decode();
+  let w=im.naturalWidth||512,h=im.naturalHeight||512;const m=Math.min(1,1024/Math.max(w,h));w=Math.round(w*m);h=Math.round(h*m);
+  const a=document.createElement("canvas");a.width=w;a.height=h;const x=a.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0,w,h);URL.revokeObjectURL(url);
+  const d=x.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1,tr=false;
+  for(let y=0;y<h;y++)for(let i=0;i<w;i++){const al=d[(y*w+i)*4+3];if(al<250)tr=true;if(al>16){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y}}
+  if(x1<0){x0=0;y0=0;x1=w-1;y1=h-1}
+  const bw=x1-x0+1,bh=y1-y0+1,Z=512,c=document.createElement("canvas");c.width=c.height=Z;const g=c.getContext("2d");
+  if(tr){const k=Math.min(Z/bw,Z/bh);g.drawImage(a,x0,y0,bw,bh,(Z-bw*k)/2,(Z-bh*k)/2,bw*k,bh*k)}
+  else{const s=Math.min(w,h);g.drawImage(a,(w-s)/2,(h-s)/2,s,s,0,0,Z,Z)}
+  return c.toDataURL("image/png").split(",")[1]}
+function fit(){const m=$("main"),g=$("#grid"),cs=getComputedStyle(m),W=m.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=m.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  if(MOD){g.style.setProperty("--s",Math.max(40,Math.floor((W-(MODC-1)*7)/MODC))+"px");return}
+  const s=Math.floor(Math.min((W-(S.cols-1)*7)/S.cols,(H-(S.rows-1)*7)/S.rows));g.style.setProperty("--s",Math.max(s,20)+"px")}
+addEventListener("resize",fit);try{new ResizeObserver(fit).observe($("main"))}catch(e){}
+async function addIcons(files){let last="";
+  for(const f of files){if(!f.type.startsWith("image/"))continue;
+    try{const r=await(await fetch(api("/api/icon"),{method:"POST",body:JSON.stringify({name:f.name.replace(/\.[^.]+$/,""),data:await prep(f)})})).json();if(r.ok)last=r.name}
+    catch(e){toast("Bild konnte nicht hinzugefügt werden")}}
+  try{ICONS=await(await fetch(api("/api/icons"))).json()}catch(e){}return last}
+async function delIcon(n,e,done){let used=0;S.pages.forEach(p=>Object.values(p.cells).forEach(c=>{if(c.icon==="img:"+n)used++}));
+  if(!confirm(used?`Dieses Bild wird auf ${used} Taste(n) benutzt. Trotzdem löschen? Die Tasten bleiben, verlieren aber das Bild.`:"Dieses Bild löschen?"))return;
+  await fetch(api("/api/icon/delete"),{method:"POST",body:JSON.stringify({name:n})});
+  S.pages.forEach(p=>Object.values(p.cells).forEach(c=>{if(c.icon==="img:"+n)c.icon=""}));if(e.icon==="img:"+n)e.icon="";
+  ICONS=ICONS.filter(v=>v!==n);save();render();done()}
+async function refreshLists(){try{const r=await(await fetch(api("/api/obs/lists"))).json();LISTS=r.ok?r:{}}catch(e){LISTS={}}try{LISTS=Object.assign({},LISTS,{sounds:await(await fetch(api("/api/sounds"))).json()})}catch(e){}return LISTS}
+async function scenesToKeys(){const r=await refreshLists();if(!r.ok||!r.scenes){toast("OBS läuft nicht. Szenen konnten nicht geladen werden.");return}
+  const P=S.pages[S.cur],used=new Set(Object.values(P.cells).filter(c=>c.action===ACT[1]).map(c=>c.value));let n=0,full=false;
+  r.scenes.forEach((sc,i)=>{if(used.has(sc))return;const f=freeKey(P);if(!f){full=true;return}P.cells[f]=mk(sc,autoIcon(ACT[1],sc)||"🎬",COL[i%8],ACT[1],sc);n++});
+  save();render();closeOv();toast(n?n+" Szenen als Tasten angelegt"+(full?" (Seite voll)":""):full?"Diese Seite ist voll":"Alle Szenen haben schon eine Taste")}
+function setDot(st){obsState=st;const d=$("#dot");d.className="dot "+st;d.innerHTML="<b></b>"+(st=="ok"?"OBS verbunden":st=="off"?"OBS aus":"PC nicht erreichbar");document.body.classList.toggle("lock",st!=="ok"&&S.lockNoObs!==false)}
+let tmS=null;
+const fmt=ms=>{const s=Math.floor(ms/1000);return[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(n=>String(n).padStart(2,"0")).join(":")};
+function renderTm(){const e=$("#tm");if(!tmS||obsState!=="ok"){e.textContent="";return}const d=Date.now()-tmS.t0,p=[];
+  if(tmS.live&&tmS.live.active)p.push("● LIVE "+fmt(tmS.live.ms+d));if(tmS.rec&&tmS.rec.active)p.push("⏺ REC "+fmt(tmS.rec.ms+d));e.textContent=p.join("  ")}
+setInterval(renderTm,1000);
+let REV=null,RENC={on:true};fetch(api("/api/renamecfg")).then(r=>r.json()).then(d=>{RENC=d}).catch(()=>{});
+const renSave=()=>fetch(api("/api/renamecfg"),{method:"POST",body:JSON.stringify(RENC)}).catch(()=>toast("Keine Verbindung zum PC"));
+async function reloadDeck(note){try{const d=await(await fetch(cfgUrl())).json();if(d&&Array.isArray(d.pages)&&d.pages.length){S.pages=d.pages;if(S.cur>=S.pages.length)S.cur=0;render();if(note)toast(note)}}catch(e){}}
+let mqKey="";
+function modQ(l,ms,rp,ac){if(MOD)return;const k=l.map(m=>m.d).concat(ms.map(m=>"n"+m.id),ac.map(m=>"a"+m.id)).join(",");if(k===mqKey)return;const old=mqKey.split(","),neu=l.some(m=>!old.includes(m.d))||ms.some(m=>!old.includes("n"+m.id))||ac.some(m=>!old.includes("a"+m.id));mqKey=k;const q=$("#modq");
+  q.innerHTML=ac.map(m=>`<div class="rq" style="border-color:#f2b84b"><span>⚡ ${esc(m.name)} möchte auslösen: „${esc(m.label)}“</span><button class="tb on" data-aok="${m.id}">Erlauben</button><button class="tb del" data-ano="${m.id}">Ablehnen</button></div>`).join("")+ms.map(m=>`<div class="rq msg"><span>💬 ${esc(m.name)}: ${esc(m.text)}</span><button class="tb" data-ack="${m.id}" title="Ohne Antwort schließen">✕</button><div class="an">${rp.map(a=>`<button class="tb on" data-ack="${m.id}" data-rp="${esc(a)}">${esc(a)}</button>`).join("")}</div></div>`).join("")+l.map(m=>m.code?`<div class="rq" style="border-color:#f2b84b"><span>🔐 Neues Gerät: „${esc(m.name)}“ (${esc(m.ua)}) möchte sich koppeln. Kopplungscode: <b class="sen" style="font-size:1.3em;letter-spacing:.15em">${esc(m.code)}</b><br><small class="mut">Gib den Code nur deinem Mod, per Sprache oder Privatnachricht. Kennst du die Anfrage nicht, lehne ab.</small></span><button class="tb del" data-mno="${esc(m.d)}">Ablehnen</button></div>`:`<div class="rq"><span>🛡 Mod „${esc(m.name)}“ (${esc(m.ua)}, bekanntes Gerät) möchte sich verbinden</span><button class="tb on" data-mok="${esc(m.d)}">Erlauben</button><button class="tb del" data-mno="${esc(m.d)}">Ablehnen</button></div>`).join("");q.classList.toggle("on",!!(l.length+ms.length+ac.length));if(neu&&(l.length+ms.length+ac.length))vib([40,60,40])}
+const modPost=b=>fetch(api("/api/mods"),{method:"POST",body:JSON.stringify(b)}).then(r=>r.json());
+$("#modq").onclick=ev=>{const t=ev.target.closest("button");if(!t)return;if(t.dataset.aok!==undefined||t.dataset.ano!==undefined){const ok=t.dataset.aok!==undefined;modPost({act:ok?t.dataset.aok:t.dataset.ano,ok}).then(()=>{toast(ok?"✓ Erlaubt und ausgeführt":"Abgelehnt");mqKey="x";poll()}).catch(()=>toast("Keine Verbindung zum PC"));return}if(t.dataset.in!==undefined){fetch(api("/api/modmsg"),{method:"POST",body:JSON.stringify({ack:+t.dataset.in})}).then(()=>modWatch()).catch(()=>{});t.closest(".rq").remove();return}if(t.dataset.ack!==undefined){modPost({ack:t.dataset.ack,reply:t.dataset.rp||""}).then(()=>{if(t.dataset.rp)toast("Antwort gesendet: "+t.dataset.rp)}).then(()=>poll()).catch(()=>toast("Keine Verbindung zum PC"));return}const ok=t.dataset.mok!==undefined;modPost({d:ok?t.dataset.mok:t.dataset.mno,ok}).then(()=>{toast(ok?"Mod freigegeben":"Abgelehnt");mqKey="x";poll()}).catch(()=>toast("Keine Verbindung zum PC"))};
+function modSheet(){const draw=j=>show(`<h2>🛡 Mods</h2><div class="mut">${j.on?"Der Mod-Zugang ist eingeschaltet. Jedes Gerät braucht deine Freigabe. Die Freigabe verfällt, wenn der Stream endet.":"Der Mod-Zugang ist ausgeschaltet. Du schaltest ihn im PC-Fenster ein."}</div>
+  <label>Verbunden und wartend</label>${j.list.length?j.list.map(m=>`<div class="row" style="align-items:center"><span style="flex:1">${esc(m.name)} (${esc(m.ua)}) · ${m.state==="ok"?"verbunden":"wartet"}</span>${m.state==="ok"?`<button class="tb del" data-kick="${esc(m.d)}">Trennen</button>`:m.code?`<b class="sen" style="letter-spacing:.15em">Code ${esc(m.code)}</b><button class="tb del" data-mno="${esc(m.d)}">Ablehnen</button>`:`<button class="tb on" data-mok="${esc(m.d)}">Erlauben</button><button class="tb del" data-mno="${esc(m.d)}">Ablehnen</button>`}</div>`).join(""):'<div class="mut">Niemand.</div>'}
+  ${j.on?'<div class="row" style="margin-top:12px"><button class="tb del" id="mStop">⛔ Not-Aus: alle Mods trennen und Zugang abschalten</button></div>':""}
+  <label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin-top:12px"><input type="checkbox" id="mMsg" style="width:auto"${j.msg?" checked":""}> Mods dürfen mir kurze Nachrichten aufs Deck schicken</label>
+  <label>Schnellnachrichten für Mods (eine pro Zeile, höchstens 8)<textarea id="mQm" rows="4" style="width:100%">${esc(j.quick.mod.join("\n"))}</textarea></label>
+  <label>Meine Schnellantworten (eine pro Zeile, höchstens 8)<textarea id="mQo" rows="4" style="width:100%">${esc(j.quick.own.join("\n"))}</textarea></label>
+  <div class="row"><button class="tb" id="mQs">Texte speichern</button></div>
+  <label>Protokoll (neueste zuerst)</label><div class="mut" style="max-height:180px;overflow:auto">${j.log.length?j.log.map(e=>`${new Date(e.t).toLocaleTimeString("de-DE")} · ${esc(e.name)}: ${esc(e.text)}`).join("<br>"):"Noch keine Einträge."}</div>
+  <div class="row end"><button class="tb" id="mRe">Aktualisieren</button><button class="tb on" id="xx">Schließen</button></div>`,ev=>{const t=ev.target.closest("button");if(!t)return;
+    if(t.id=="xx")return closeOv();const re=p=>p.then(draw).catch(()=>toast("Keine Verbindung zum PC"));
+    if(t.id=="mQs"){const ln=id=>$(id).value.split("\n").map(x=>x.trim()).filter(Boolean);re(modPost({quick:{mod:ln("#mQm"),own:ln("#mQo")}}).then(x=>{toast("Texte gespeichert");return x}));return}
+    if(t.id=="mRe")re(fetch(api("/api/mods")).then(r=>r.json()));
+    else if(t.id=="mStop"){if(confirm("Alle Mods trennen und den Mod-Zugang abschalten?"))re(modPost({stop:true}))}
+    else if(t.dataset.kick!==undefined)re(modPost({d:t.dataset.kick,ok:false,kick:true}));
+    else if(t.dataset.mok!==undefined)re(modPost({d:t.dataset.mok,ok:true}));
+    else if(t.dataset.mno!==undefined)re(modPost({d:t.dataset.mno,ok:false}))});
+  $("#sheet").onchange=ev=>{if(ev.target.id=="mMsg")modPost({msg:ev.target.checked}).catch(()=>toast("Keine Verbindung zum PC"))};
+  fetch(api("/api/mods")).then(r=>r.json()).then(draw).catch(()=>toast("Keine Verbindung zum PC"))}
+// ---- Countdown-Tasten ----
+const CDS={};const cdFmt=s=>{s=Math.max(0,Math.ceil(s));const m=Math.floor(s/60);return(m>=60?Math.floor(m/60)+":"+String(m%60).padStart(2,"0"):m)+":"+String(s%60).padStart(2,"0")};
+function cdTap(k,d){const id=S.cur+":"+k;if(CDS[id]){delete CDS[id];toast("Countdown abgebrochen");render();return}
+  const pt=String(d.value||"").split("|"),sec=Math.min(86400,Math.max(1,+String(pt[0]).replace(",",".")||0));if(!(+String(pt[0]).replace(",",".")>0)){toast("Trage bei der Taste die Sekunden ein");return}
+  CDS[id]={end:Date.now()+sec*1000,scene:pt.slice(1).join("|").trim(),label:d.label||"Countdown",pg:S.cur,k};cdPaint();toast("Countdown gestartet: "+cdFmt(sec))}
+function cdPaint(){for(const id in CDS){const c=CDS[id];if(c.pg!==S.cur)continue;const b=document.querySelector('.k[data-k="'+c.k+'"]');if(!b)continue;b.classList.add("cd");const sp=b.querySelector("span:last-child");if(sp)sp.innerHTML='<span class="cdt">'+cdFmt((c.end-Date.now())/1000)+"</span>"}}
+setInterval(()=>{let done=false;for(const id in CDS){const c=CDS[id];if(Date.now()>=c.end){delete CDS[id];done=true;vib([200,100,200,100,400]);toast("⏰ „"+c.label+"“ ist abgelaufen"+(c.scene?". Wechsle zu „"+c.scene+"“":""));
+    if(c.scene)fetch(api("/api/press"),{method:"POST",body:JSON.stringify({action:ACT[1],value:c.scene})}).then(r=>r.json()).then(j=>{if(!j.ok)toast(j.error||"Szenenwechsel fehlgeschlagen");setTimeout(poll,350)}).catch(()=>toast("Keine Verbindung zum PC"))}}
+  if(done)render();else cdPaint()},500);
+// ---- Live-Tafel ----
+const BD={strokes:[],cur:null,col:(()=>{try{const c=localStorage.getItem("bk-bdcol");if(/^#[0-9a-f]{6}$/i.test(c))return c}catch(e){}return"#ff3b30"})(),w:.006,er:false,q:[],t:null,bg:null};
+const bdPost=m=>fetch(api("/api/board"),{method:"POST",body:JSON.stringify(m)}).catch(()=>{});
+function bdBar(){const cols=["#ff3b30","#ffd60a","#34c759","#0a84ff","#ffffff","#000000"];
+  $("#bdBar").innerHTML=cols.map(c=>`<button class="sw${!BD.er&&BD.col===c?" on":""}" data-c="${c}" style="background:${c}"></button>`).join("")+`<label class="sw pk${!BD.er&&!cols.includes(BD.col)?" on":""}" title="Eigene Farbe wählen" style="background:${cols.includes(BD.col)?"conic-gradient(red,yellow,lime,cyan,blue,magenta,red)":BD.col}"><input type="color" id="bdPk" value="${BD.col}"></label>`+[[.003,"Dünn"],[.006,"Mittel"],[.014,"Dick"]].map(([w,n])=>`<button class="tb${BD.w===w?" on":""}" data-w="${w}">${n}</button>`).join("")+`<button class="tb${BD.er?" on":""}" id="bdEr">Radierer</button><button class="tb" id="bdUn">↶ Zurück</button><button class="tb del" id="bdCl">Alles löschen</button><span style="flex:1"></span>${MOD||EXT?"":`<button class="tb${BD.pv?" on":""}" id="bdPv" title="Zeigt ein Standbild deiner Szene hinter der Zeichenfläche">🖼 Vorschau</button>`}<button class="tb${BD.pin?" on":""}" id="bdPin" title="Zeichnung bleibt nach dem Schließen im Stream sichtbar">📌 Im Stream lassen</button><button class="tb on" id="bdX">Schließen</button>`}
+function bdFit(){const st=$("#bd .st"),W=st.clientWidth-12,H=st.clientHeight-12,w=Math.min(W,H*16/9),bx=$("#bdBx"),c=$("#bdC");bx.style.width=w+"px";bx.style.height=w*9/16+"px";c.width=Math.round(w*(window.devicePixelRatio||1));c.height=Math.round(c.width*9/16);bdAll()}
+function bdSeg(s,a,b){const c=$("#bdC"),x=c.getContext("2d");x.globalCompositeOperation=s.er?"destination-out":"source-over";x.strokeStyle=s.c;x.lineWidth=Math.max(1,s.w*c.width);x.lineCap=x.lineJoin="round";x.beginPath();x.moveTo(a[0]*c.width,a[1]*c.height);x.lineTo(b[0]*c.width,b[1]*c.height);x.stroke()}
+function bdAll(){const c=$("#bdC");c.getContext("2d").clearRect(0,0,c.width,c.height);BD.strokes.forEach(s=>{if(s.pts.length===1)bdSeg(s,s.pts[0],s.pts[0]);for(let i=1;i<s.pts.length;i++)bdSeg(s,s.pts[i-1],s.pts[i])})}
+function bdBg(){if(!$("#bd").classList.contains("on")||!BD.pv)return;const im=new Image();im.onload=()=>{$("#bdBx").style.backgroundImage="url("+im.src+")"};im.src=api("/api/preview?w=960&_="+Date.now());BD.bg=setTimeout(bdBg,5000)}
+const bdScene=n=>fetch(api("/api/press"),{method:"POST",body:JSON.stringify({action:ACT[1],value:n})}).then(r=>r.json()).then(j=>{if(!j.ok)toast(j.error||"Szenenwechsel fehlgeschlagen");setTimeout(poll,350)}).catch(()=>toast("Keine Verbindung zum PC"));
+function bdOpen(d){BD.back="";const sc=!MOD&&d&&(d.value||"").trim();if(sc&&obsState==="ok"){const cur=(LAST&&LAST.scene)||"";if(cur!==sc){BD.back=cur;bdScene(sc)}}
+  BD.pv=false;$("#bdBx").style.backgroundImage="";$("#bd").classList.add("on");BD.pin=false;bdPost({op:"show"});clearInterval(BD.hb);BD.hb=setInterval(()=>bdPost({op:"show"}),6000);bdBar();bdFit()}
+function bdFlush(){BD.t=null;if(!BD.cur||!BD.q.length)return;const s=BD.cur,pts=BD.q;BD.q=[];bdPost({op:"pts",id:s.id,c:s.c,w:s.w,er:s.er,pts})}
+const bdPt=ev=>{const r=$("#bdC").getBoundingClientRect();return[Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(ev.clientY-r.top)/r.height))]};
+$("#bdC").addEventListener("pointerdown",ev=>{ev.preventDefault();try{$("#bdC").setPointerCapture(ev.pointerId)}catch(e){}const p=bdPt(ev);BD.cur={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),c:BD.col,w:BD.er?BD.w*4:BD.w,er:BD.er,pts:[p]};BD.strokes.push(BD.cur);BD.q=[p];bdSeg(BD.cur,p,p);bdFlush()});
+$("#bdC").addEventListener("pointermove",ev=>{if(!BD.cur)return;ev.preventDefault();const p=bdPt(ev),l=BD.cur.pts[BD.cur.pts.length-1];if(Math.abs(p[0]-l[0])+Math.abs(p[1]-l[1])<.002)return;BD.cur.pts.push(p);BD.q.push(p);bdSeg(BD.cur,l,p);if(!BD.t)BD.t=setTimeout(bdFlush,60)});
+["pointerup","pointercancel"].forEach(n=>$("#bdC").addEventListener(n,()=>{if(BD.t){clearTimeout(BD.t)}bdFlush();BD.cur=null}));
+$("#bdBar").onclick=ev=>{const t=ev.target.closest("button");if(!t)return;if(t.dataset.c){BD.col=t.dataset.c;BD.er=false}else if(t.dataset.w)BD.w=+t.dataset.w;else if(t.id=="bdEr")BD.er=!BD.er;
+  else if(t.id=="bdUn"){if(BD.strokes.length){BD.strokes.pop();bdAll();bdPost({op:"undo"})}}else if(t.id=="bdCl"){BD.strokes=[];bdAll();bdPost({op:"clear"})}else if(t.id=="bdPv"){BD.pv=!BD.pv;clearTimeout(BD.bg);if(BD.pv)bdBg();else $("#bdBx").style.backgroundImage=""}else if(t.id=="bdPin")BD.pin=!BD.pin;else if(t.id=="bdX"){$("#bd").classList.remove("on");clearTimeout(BD.bg);clearInterval(BD.hb);bdPost({op:BD.pin?"keep":"hide"});if(BD.back&&!BD.pin)bdScene(BD.back);toast(BD.pin?"📌 Zeichnung bleibt im Stream":BD.back?"Zurück zu „"+BD.back+"“":"Tafel im Stream ausgeblendet");BD.back="";return}bdBar()};
+$("#bdBar").addEventListener("change",ev=>{if(ev.target.id!=="bdPk")return;BD.col=ev.target.value;BD.er=false;try{localStorage.setItem("bk-bdcol",BD.col)}catch(e){}bdBar()});
+addEventListener("resize",()=>{if($("#bd").classList.contains("on"))bdFit()});
+// ---- Teleprompter ----
+const TP={text:"",rev:-1,run:false,sp:40,fs:34,last:0,acc:0,edit:false};
+try{const o=JSON.parse(localStorage.getItem("bk-tp")||"{}");if(o.sp)TP.sp=o.sp;if(o.fs)TP.fs=o.fs}catch(e){}
+function tpBar(){$("#tpBar").innerHTML=TP.edit?`<b style="flex:1">Text bearbeiten</b><button class="tb" id="tpEc">Abbrechen</button><button class="tb on" id="tpEs">${MOD?"An Streamer senden":"Speichern"}</button>`+(MOD?`<button class="tb" id="tpX">Schließen</button>`:""):`<button class="tb on" id="tpPl">${TP.run?"⏸ Pause":"▶ Start"}</button><button class="tb" id="tpTop">⏮ Anfang</button><label style="display:flex;gap:6px;align-items:center;margin:0">Tempo<input type="range" id="tpSp" min="10" max="160" value="${TP.sp}"></label><label style="display:flex;gap:6px;align-items:center;margin:0">Schrift<input type="range" id="tpFs" min="18" max="80" value="${TP.fs}"></label><span style="flex:1"></span><button class="tb" id="tpEd">✏️ Text</button><button class="tb" id="tpX">Schließen</button>`}
+function tpShow(){const el=$("#tp");const old=el.querySelector("textarea");if(old)old.remove();$("#tpTx").style.display=TP.edit?"none":"block";$("#tpTx").style.fontSize=TP.fs+"px";
+  if(TP.edit){const ta=document.createElement("textarea");ta.id="tpTa";ta.maxLength=20000;ta.placeholder="Stichpunkte, Sponsor-Text oder Themen …";ta.value=TP.text;el.appendChild(ta)}else $("#tpTx").textContent=TP.text||"Noch kein Text. Tippe auf „Text“, um welchen einzutragen.";tpBar()}
+async function tpLoad(){try{const j=await(await fetch(api("/api/prompter"))).json();if(j.ok){TP.text=j.text||"";TP.rev=j.rev;if(!TP.edit)tpShow()}}catch(e){}}
+function tpOpen(){$("#tp").classList.add("on");TP.edit=MOD;TP.run=false;tpShow();tpLoad().then(()=>{if(MOD)tpShow()})}
+function tpTick(t){if($("#tp").classList.contains("on")&&TP.run&&!TP.edit){const el=$("#tpTx");if(TP.last){TP.acc+=(t-TP.last)/1000*TP.sp;const px=Math.floor(TP.acc);if(px>0){el.scrollTop+=px;TP.acc-=px}if(el.scrollTop+el.clientHeight>=el.scrollHeight-2){TP.run=false;tpBar()}}TP.last=t}else TP.last=0;requestAnimationFrame(tpTick)}requestAnimationFrame(tpTick);
+$("#tpBar").onclick=ev=>{const t=ev.target.closest("button");if(!t)return;
+  if(t.id=="tpX"){$("#tp").classList.remove("on");TP.run=false;TP.edit=false}else if(t.id=="tpPl"){TP.run=!TP.run;tpBar()}else if(t.id=="tpTop"){$("#tpTx").scrollTop=0}
+  else if(t.id=="tpEd"){TP.edit=true;TP.run=false;tpShow()}else if(t.id=="tpEc"){if(MOD){$("#tp").classList.remove("on")}TP.edit=false;tpShow()}
+  else if(t.id=="tpEs"){const tx=$("#tpTa").value;fetch(api("/api/prompter"),{method:"POST",body:JSON.stringify({text:tx})}).then(r=>r.json()).then(j=>{if(j.ok){TP.text=j.text;TP.rev=j.rev;toast(MOD?"✓ Text an den Streamer gesendet":"✓ Gespeichert");if(!MOD){TP.edit=false;tpShow()}}else toast("Nicht erlaubt")}).catch(()=>toast("Keine Verbindung zum PC"))}};
+$("#tpBar").oninput=ev=>{if(ev.target.id=="tpSp")TP.sp=+ev.target.value;if(ev.target.id=="tpFs"){TP.fs=+ev.target.value;$("#tpTx").style.fontSize=TP.fs+"px"}try{localStorage.setItem("bk-tp",JSON.stringify({sp:TP.sp,fs:TP.fs}))}catch(e){}};
+// ---- Werbe-Timer und Kanalpunkte ----
+function adPaint(el){const na=+el.dataset.na;if(!na)return;const left=Math.round(na-Date.now()/1000),m=Math.floor(Math.max(0,left)/60),sec=Math.max(0,left)%60,warn=left<=60;
+  el.innerHTML=`<div class="mut">⏳ Nächste Werbung</div><div class="big" style="color:${warn?"#ff6b6b":"inherit"}">${left>0?m+":"+String(sec).padStart(2,"0"):"läuft gleich"}</div><div class="mut">${el.dataset.du} Sek. · noch ${el.dataset.sn}× verschiebbar</div>${+el.dataset.sn>0&&!MOD?'<div><button class="tb on" data-adsn="1" style="margin-top:4px">+5 Min. verschieben</button></div>':""}`}
+setInterval(()=>document.querySelectorAll(".adx").forEach(el=>{if(el.dataset.na)adPaint(el)}),1000);
+document.addEventListener("click",ev=>{const t=ev.target.closest&&ev.target.closest("[data-rqok],[data-rqno],[data-adsn]");if(!t||edit)return;ev.stopPropagation();t.disabled=true;
+  const req=t.dataset.adsn?fetch(api("/api/press"),{method:"POST",body:JSON.stringify({action:"Twitch: Werbung verschieben",value:""})}):fetch(api("/api/rq"),{method:"POST",body:JSON.stringify({id:t.dataset.rqok||t.dataset.rqno,ok:t.dataset.rqok!==undefined})});
+  req.then(r=>r.json()).then(j=>{toast(j.ok?"✓ "+(j.note||"Erledigt"):j.error||"Fehler");setTimeout(poll,300)}).catch(()=>toast("Keine Verbindung zum PC")).finally(()=>{t.disabled=false})},true);
+// ---- Hype-Detektor ----
+let hypeKey="";
+function hypeUI(r){if(MOD)return;const h=r&&r.hype,k=h?String(h.id):"";if(k===hypeKey)return;hypeKey=k;let el=$("#hypeb");if(!el){el=document.createElement("div");el.id="hypeb";el.style.cssText="position:fixed;left:8px;right:8px;top:8px;z-index:75;display:none";document.body.appendChild(el);el.onclick=hypeClick}
+  if(!h){el.style.display="none";el.innerHTML="";return}el.innerHTML=`<div style="background:#3a1010;border:2px solid #ff6b6b;border-radius:12px;padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:700;box-shadow:0 6px 24px rgba(0,0,0,.5)"><span style="flex:1">🔥 Hype im Chat erkannt (${h.n} Nachrichten in 10 Sekunden). Clip speichern?</span><button class="tb on" data-hs="${h.id}">Speichern</button><button class="tb" data-hn="${h.id}">Ignorieren</button></div>`;el.style.display="block";vib([80,60,80])}
+function hypeClick(ev){const t=ev.target.closest("button");if(!t)return;const save=t.dataset.hs!==undefined,id=t.dataset.hs||t.dataset.hn;$("#hypeb").style.display="none";
+  fetch(api("/api/hype"),{method:"POST",body:JSON.stringify({id:+id,save})}).then(r=>r.json()).then(j=>{if(save)toast(j.ok?"✓ "+j.note:j.error||"Fehler")}).catch(()=>toast("Keine Verbindung zum PC"))}
+// ---- Raid mit Ampel ----
+const ASKA=new Set(["Twitch: Chat-Nachricht senden","Twitch: Ankündigung senden","Twitch: Marker setzen","Twitch: Titel ändern","Twitch: Kategorie ändern","Twitch: Shoutout","Twitch: Raid starten","Twitch: Timeout","Twitch: Timeout (10 Minuten)"]);
+const isTmo=a=>a==="Twitch: Timeout"||a==="Twitch: Timeout (10 Minuten)";
+const askDef=a=>a!=="Twitch: Marker setzen"; // Marker soll schnell gehen: standardmäßig ohne Nachfrage
+function askOn(d){if(!ASKA.has(d.action))return false;if(MOD)return isTmo(d.action);return d.ask!==undefined?!!d.ask:askDef(d.action)}
+const ASKT={"Twitch: Chat-Nachricht senden":["💬 Chat-Nachricht","Nachricht","Senden",1],"Twitch: Ankündigung senden":["📣 Ankündigung","Text der Ankündigung","Senden",1],"Twitch: Marker setzen":["📍 Marker","Beschreibung (kann leer bleiben)","Marker setzen",0],"Twitch: Titel ändern":["📝 Stream-Titel","Neuer Titel","Übernehmen",0],"Twitch: Kategorie ändern":["🎮 Kategorie","Spiel oder Kategorie","Übernehmen",0],"Twitch: Shoutout":["📢 Shoutout","Kanalname","Shoutout geben",0],"Twitch: Raid starten":["🚀 Raid","Kanalname","Weiter",0],"Twitch: Timeout":["⏱ Timeout","Twitch-Name","Timeout geben",0]};
+function askSheet(d){const A=isTmo(d.action)?"Twitch: Timeout":d.action,[ti,ph,go,big]=ASKT[A],tmo=A==="Twitch: Timeout",names=tmo||A==="Twitch: Shoutout";let min=10;
+  const mins=[1,5,10,30,60];
+  show(`<h2>${ti}</h2>${big?`<textarea id="akV" rows="3" maxlength="500" placeholder="${ph}">${esc(d.value||"")}</textarea>`:`<input id="akV" maxlength="${A==="Twitch: Titel ändern"?140:80}" placeholder="${ph}" value="${esc(d.value||"")}">`}
+    ${names?`<div class="mut" style="margin-top:8px">Zuletzt im Chat:</div><div class="row" id="akC" style="flex-wrap:wrap;gap:6px"><span class="mut">lädt …</span></div>`:""}
+    ${tmo?`<label>Dauer: <b id="akML">10 Minuten</b></label><div class="row" style="flex-wrap:wrap;gap:6px">${mins.map(m=>`<button class="tb${m===10?" on":""}" data-m="${m}">${m} Min.</button>`).join("")}</div><input type="range" id="akM" min="1" max="60" value="10" style="width:100%;margin-top:8px"><input id="akR" maxlength="200" placeholder="Grund (optional)" style="margin-top:8px">`:""}
+    <div class="row end" style="margin-top:12px"><button class="tb" id="xx">Abbrechen</button><button class="tb on" id="akGo">${go}</button></div>`,ev=>{const t=ev.target.closest("button");if(!t)return;
+    if(t.id=="xx")return closeOv();
+    if(t.dataset.n!==undefined){$("#akV").value=t.dataset.n;return}
+    if(t.dataset.m){setMin(+t.dataset.m);return}
+    if(t.id=="akGo")send()});
+  const setMin=m=>{min=m;$("#akM").value=m;$("#akML").textContent=m+(m===1?" Minute":" Minuten");$("#sheet").querySelectorAll("[data-m]").forEach(b=>b.classList.toggle("on",+b.dataset.m===m))};
+  if(tmo)$("#akM").oninput=ev=>setMin(+ev.target.value);
+  const send=()=>{const v=$("#akV").value.trim().replace(A==="Twitch: Shoutout"||A==="Twitch: Raid starten"||tmo?/^@/:/$^/,"");
+    if(!v&&A!=="Twitch: Marker setzen"){toast("Bitte zuerst etwas eintragen");$("#akV").focus();return}
+    closeOv();if(A==="Twitch: Raid starten"){raidSheet({value:v});return}
+    const val=tmo?JSON.stringify({user:v,min,reason:($("#akR")&&$("#akR").value.trim())||""}):v;
+    toast("Wird gesendet …");fetch(api("/api/press"),{method:"POST",body:JSON.stringify({action:A,value:val})}).then(r=>r.json()).then(j=>toast(j.ok?"✓ "+(j.note||"Erledigt"):j.error||"Fehler")).catch(()=>toast("Keine Verbindung zum PC"))};
+  $("#akV").onkeydown=ev=>{if(ev.key==="Enter"&&!(big&&ev.shiftKey)){ev.preventDefault();send()}};
+  setTimeout(()=>{try{$("#akV").focus()}catch(e){}},50);
+  if(names)fetch(api("/api/chatters")).then(r=>r.json()).then(l=>{const c=$("#akC");if(!c)return;c.innerHTML=Array.isArray(l)&&l.length?l.map(n=>`<button class="tb" data-n="${esc(n)}" style="flex:0 0 auto;width:auto">${esc(n)}</button>`).join(""):`<span class="mut">Noch niemand im Chat gesehen.</span>`}).catch(()=>{const c=$("#akC");if(c)c.innerHTML=""})}
+function raidSheet(d){const ch=String(d.value||"").trim();if(!ch){toast("Trage bei der Taste den Kanalnamen ein");return}
+  show(`<h2>🚀 Raid zu ${esc(ch)}</h2><div class="mut">Prüfe den Kanal …</div><div class="row end"><button class="tb" id="xx">Abbrechen</button></div>`);
+  fetch(api("/api/raidcheck?ch="+encodeURIComponent(ch))).then(r=>r.json()).then(j=>{if(!$("#ov").classList.contains("on"))return;
+    if(!j.ok){show(`<h2>🚀 Raid</h2><p style="color:#ff6b6b">${esc(j.error||"Prüfung fehlgeschlagen")}</p><div class="row end"><button class="tb" id="xx">Schließen</button></div>`);return}
+    const c={g:["#34c759","Grün: live und Chat offen"],y:["#f2b84b","Gelb: live, aber Chat eingeschränkt"],r:["#ff3b30","Rot: offline, ein Raid ist nicht möglich"]}[j.color];
+    show(`<h2>🚀 Raid zu ${esc(j.name)}</h2><div style="display:flex;gap:10px;align-items:center;margin:8px 0"><span style="width:22px;height:22px;border-radius:50%;background:${c[0]};flex:none"></span><b>${c[1]}</b></div>
+      ${j.live?`<div class="mut">${j.viewers} Zuschauer · seit ${Math.floor(j.up/60)}:${String(j.up%60).padStart(2,"0")} h live${j.game?" · "+esc(j.game):""}</div>`:""}${j.modes.length?`<div style="color:#f2b84b;margin-top:6px">Chat: ${j.modes.map(esc).join(", ")}</div>`:""}
+      <div class="row end"><button class="tb" id="xx">Abbrechen</button>${j.live?`<button class="tb on" id="rgo">Raid starten</button>`:""}</div>`,ev=>{const t=ev.target;if(t.id=="xx")return closeOv();if(t.id=="rgo"){closeOv();toast("Raid wird gestartet …");
+        fetch(api("/api/press"),{method:"POST",body:JSON.stringify({action:"Twitch: Raid starten",value:ch})}).then(r=>r.json()).then(x=>toast(x.ok?"✓ "+(x.note||"Raid gestartet"):x.error||"Fehler")).catch(()=>toast("Keine Verbindung zum PC"))}})}).catch(()=>toast("Keine Verbindung zum PC"))}
+document.addEventListener("click",ev=>{const t=ev.target.closest&&ev.target.closest("[data-so]");if(!t)return;ev.stopPropagation();t.disabled=true;
+  fetch(api("/api/press"),{method:"POST",body:JSON.stringify({action:"Twitch: Shoutout",value:t.dataset.so})}).then(r=>r.json()).then(j=>{toast(j.ok?"✓ "+(j.note||"Shoutout"):j.error||"Fehler");if(j.ok)t.textContent="✓";else t.disabled=false}).catch(()=>{t.disabled=false;toast("Keine Verbindung zum PC")})},true);
+const ALT=new Set(["Twitch: Schutzmodus an/aus","Kanalpunkte: Belohnungen pausieren an/aus","Twitch: Spoiler-Schild an/aus",ACT[1],ACT[3],ACT[4],ACT[5],"OBS: Virtuelle Kamera an/aus","OBS: Replay-Puffer an/aus","OBS: Studio-Modus an/aus"]);
+const wgCovers=(P,r,c)=>wgList(P).some(w=>r>=w.y&&r<w.y+w.h&&c>=w.x&&c<w.x+w.w);
+let UIV0=null,uiPend=false;
+function uiCheck(v){if(!v)return;if(UIV0===null){UIV0=v;return}if(v===UIV0)return;uiPend=true;uiTry()}
+function uiTry(){if(!uiPend)return;if(edit||$("#ov").classList.contains("on")||$("#bd").classList.contains("on")||$("#tp").classList.contains("on")||(typeof CDS==="object"&&Object.keys(CDS).length)){setTimeout(uiTry,3000);return}toast("Neue Version von BK TabPad, lade neu …");setTimeout(()=>location.reload(),1200)}
+let netFail=0,lastScene=null,micSnooze="";
+const BREAK=/starting|^start\b|gleich geht|beginn|countdown|warte|bald|intro|outro|ende|abspann|bye|see you|tsch|abschied|brb|be right|pause|bin gleich|gleich zur/i;
+function micName(r){if(S.micWarn===false||!r||!r.mutes)return"";if(S.micSrc&&S.micSrc in r.mutes)return S.micSrc;return Object.keys(r.mutes).find(n=>/mik|mic|aux|voice|sprach/i.test(n))||""}
+function warnUI(r){const w=$("#warn");let h="";
+  if(!r&&netFail>=2)h+=`<div class="wb net"><span>📡 Keine Verbindung zum PC. Prüfe das WLAN und ob BK TabPad am PC läuft. Ich versuche es weiter …</span></div>`;
+  let mic=false;if(r&&r.obs&&!MOD){const m=micName(r),act=(r.live&&r.live.active)||(r.rec&&r.rec.active);
+    if(m&&act&&r.mutes[m]&&!BREAK.test(r.scene||"")){const key=m+"|"+r.scene;if(micSnooze!==key){mic=true;h+=`<div class="wb"><span>🎙 „${esc(m)}“ ist stumm, aber du bist ${r.live&&r.live.active?"live":"in der Aufnahme"} in „${esc(r.scene||"")}“.</span><button class="tb on" data-unm="${esc(m)}">Laut schalten</button><button class="tb" data-snz="${esc(key)}">Ist Absicht</button></div>`}}else micSnooze=""}
+  if(w.dataset.h!==h){w.dataset.h=h;w.innerHTML=h;w.classList.toggle("on",!!h);if(mic)vib([60,80,60])}document.body.classList.toggle("micw",mic)}
+$("#warn").onclick=ev=>{const t=ev.target.closest("button");if(!t)return;if(t.dataset.snz!==undefined){micSnooze=t.dataset.snz;warnUI(LAST);return}
+  if(t.dataset.unm!==undefined)fetch(api("/api/press"),{method:"POST",body:JSON.stringify({action:ACT[5],value:t.dataset.unm})}).then(()=>setTimeout(poll,300)).catch(()=>toast("Keine Verbindung zum PC"))};
+function autoPage(r){if(!r.obs||MOD)return;const sc=r.scene||"";if(lastScene===null){lastScene=sc;return}if(sc===lastScene)return;lastScene=sc;
+  if(edit||$("#ov").classList.contains("on"))return;const i=S.pages.findIndex(p=>p.auto&&p.auto===sc);if(i>=0&&i!==S.cur){S.cur=i;render();toast("Seite „"+S.pages[i].name+"“ passend zur Szene")}}
+function fetchT(u,ms){if(typeof AbortController==="undefined")return fetch(u);const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{signal:c.signal}).then(r=>{clearTimeout(t);return r},e=>{clearTimeout(t);throw e})}
+document.addEventListener("click",ev=>{if(!document.body.classList.contains("sm"))return;const e=ev.target.closest&&ev.target.closest(".sen");if(!e||e.classList.contains("rev"))return;ev.preventDefault();ev.stopPropagation();e.classList.add("rev");setTimeout(()=>e.classList.remove("rev"),30000)},true);
+let WHO=null;
+function whoUI(w){const b=$("#bWho");if(!b||!w){if(b)b.style.display="none";return}WHO=w;const on=w.mods.filter(m=>m.on).length,dev=w.own.length;
+  b.style.display="";b.classList.toggle("mods",w.mods.length>0);b.textContent="👥 "+dev+(w.mods.length?" · 🛡 "+on+"/"+w.mods.length:"");
+  b.title="Eigene Geräte: "+dev+(w.mods.length?" · Mods: "+w.mods.length:"");if($("#ov").classList.contains("on")&&$("#whoS"))whoSheet()}
+function whoSheet(){const w=WHO;if(!w)return;const ago=t=>{const s=Math.round((Date.now()-t)/1000);return s<60?"vor "+s+" s":"vor "+Math.round(s/60)+" Min."};
+  show(`<h2 id="whoS">👥 Wer ist verbunden?</h2><label>Deine Geräte (dein eigener Link)</label>${w.own.map(o=>`<div class="whoR"><span class="g"><i></i>${esc(o.ua)}${o.me?" <b>(dieses Gerät)</b>":""}<div class="mut">${esc(o.ip)}</div></span></div>`).join("")||`<div class="mut">Keine.</div>`}
+    <label style="margin-top:12px">Mods</label>${w.mods.map(m=>`<div class="whoR"><span class="g"><i class="${m.on?"":"off"}"></i><b>${esc(m.name||"Mod")}</b> · ${esc(m.ua)}<div class="mut">${m.on?"gerade aktiv":"freigegeben, zuletzt "+ago(m.seen)}</div></span><button class="tb" data-kick="${esc(m.d)}">Trennen</button></div>`).join("")||`<div class="mut">Kein Mod freigegeben.</div>`}
+    <div class="mut" style="margin-top:12px">Siehst du ein Gerät, das du nicht kennst? Dann erzeuge im PC-Fenster einen neuen Tablet-Link. Der alte wird sofort ungültig.</div>
+    <div class="row end"><button class="tb on" id="xx">Schließen</button></div>`,ev=>{const t=ev.target.closest("button");if(!t)return;if(t.id=="xx")return closeOv();
+    if(t.dataset.kick){fetch(api("/api/mods"),{method:"POST",body:JSON.stringify({d:t.dataset.kick,ok:false,kick:true})}).then(()=>{toast("Mod getrennt");WHO.mods=WHO.mods.filter(m=>m.d!==t.dataset.kick);whoUI(WHO);whoSheet()}).catch(()=>toast("Keine Verbindung zum PC"))}})}
+$("#bWho").onclick=()=>whoSheet();
+let UPDSEEN=false;const UPDK={sicherheit:"Sicherheit",komfort:"Komfort",neu:"Neue Funktionen"};
+function updUI(u){if(UPDSEEN||!u)return;UPDSEEN=true;const b=$("#upd");b.classList.toggle("sec",u.kind=="sicherheit");$("#updK").textContent=UPDK[u.kind]||"Update";$("#updT").textContent="Neue Version "+u.v+" auf GitHub";$("#updW").textContent=u.kind=="sicherheit"?"Diese Version schließt eine Sicherheitslücke. Bitte lade sie dir herunter.":"Lade sie dir herunter, wenn du magst.";const n=$("#updN");n.textContent="";for(const x of u.notes||[]){const li=document.createElement("li");li.textContent=x;n.appendChild(li)}$("#updY").onclick=()=>{window.open(u.url,"_blank","noopener");b.classList.remove("on")};$("#updX").onclick=()=>b.classList.remove("on");b.classList.add("on")}
+async function poll(){if(MOD&&MLOCK)return;try{const r=await(await fetchT(api("/api/status"),5000)).json();setDot(r.obs?"ok":"off");if(r.obs&&S.starter)starterMap();if(r.rev!==undefined){if(REV===null)REV=r.rev;else if(r.rev!==REV&&!$("#ov").classList.contains("on")){REV=r.rev;reloadDeck(r.ren)}}if(netFail>=2)toast("✓ Wieder verbunden");netFail=0;uiCheck(r.ui);if(r.prv!==undefined&&$("#tp").classList.contains("on")&&!TP.edit&&r.prv!==TP.rev){tpLoad().then(()=>toast("Teleprompter-Text aktualisiert"))}autoPage(r);warnUI(r);modQ(r.modq||[],r.modm||[],r.modr||[],r.moda||[]);if(!MOD)updUI(r.upd);if(!MOD)whoUI(r.who);if(!MOD)document.body.classList.toggle("sm",!!r.sm);tmS={live:r.live,rec:r.rec,t0:Date.now()};renderTm();applyState(r)}catch(e){netFail++;setDot("pc");tmS=null;renderTm();warnUI(null)}}
+setInterval(poll,3000);poll();
+let battWarned=false;
+function battUI(lv,ch){const b=$("#bat");if(ch||lv>=40){battWarned=false;b.style.display="none";return}
+  if(lv<=30&&!battWarned){battWarned=true;b.innerHTML=`🔋 Akku bei ${lv} %. Bitte Ladekabel anschließen. <button class="tb" style="padding:2px 8px;margin-left:8px" id="batx">✕</button>`;b.style.display="block";$("#batx").onclick=()=>{b.style.display="none"}}}
+async function initBattery(){if(!navigator.getBattery)return;
+  try{const b=await navigator.getBattery();let last="";
+    const f=()=>{const lv=Math.round(b.level*100);battUI(lv,b.charging);const k=lv+"/"+b.charging;if(k!==last){last=k;fetch(api("/api/battery"),{method:"POST",body:JSON.stringify({level:lv,charging:b.charging})}).catch(()=>{})}};
+    b.addEventListener("levelchange",f);b.addEventListener("chargingchange",f);f();setInterval(f,30000)}catch(e){}}
+initBattery();
+["icon","apple-touch-icon"].forEach(r=>{const l=document.createElement("link");l.rel=r;l.href=api("/img/icon.png");document.head.appendChild(l)});
+// ---------- Audio-Pegel-Widget (HTML5-Canvas, sparsam) ----------
+const MQ={"Sparsam":5,"Normal":10,"Flüssig":20};
+const meterFps=()=>MQ[S.meterQ||"Normal"]||10;
+const wgList=P=>(P.widgets||[]).filter(w=>w.x>=0&&w.y>=0&&w.x+w.w<=S.cols&&w.y+w.h<=S.rows);
+let MET={obs:false,l:{},m:{}},ES=null,esKey="",disp={},drawBusy=false,lastT=0;
+function meterSync(){
+  const P=S.pages[S.cur],ins=[...new Set(wgList(P).filter(w=>!w.type||w.type==="meters").flatMap(w=>w.inputs||[]))],key=JSON.stringify(ins)+"|"+meterFps();
+  if(!ins.length||document.hidden||EXT){if(ES){ES.close();ES=null;esKey=""}return}
+  if(ES&&esKey===key)return;
+  if(ES)ES.close();esKey=key;
+  ES=new EventSource(api("/api/meters?fps="+meterFps()+"&inputs="+encodeURIComponent(JSON.stringify(ins))));
+  ES.onmessage=e=>{try{MET=JSON.parse(e.data)}catch(x){}drawMeters()};
+}
+document.addEventListener("visibilitychange",meterSync);
+function drawMeters(){if(drawBusy)return;drawBusy=true;requestAnimationFrame(()=>{drawBusy=false;paintMeters()})}
+const fit2=(g,t,w)=>{if(g.measureText(t).width<=w)return t;while(t.length>1&&g.measureText(t+"…").width>w)t=t.slice(0,-1);return t+"…"};
+function wgText(g,W,H,d,t){g.fillStyle="#9aa5ad";g.font=Math.round(13*d)+"px sans-serif";g.textAlign="center";g.fillText(t,W/2,H/2)}
+function paintMeters(){
+  const now=performance.now(),dt=Math.min(1,(now-lastT)/1000||0.1);lastT=now;
+  document.querySelectorAll(".wg").forEach(el=>{
+    const w=(S.pages[S.cur].widgets||[]).find(v=>v.id===el.dataset.w),c=el.firstChild;if(!w||!c||(w.type&&w.type!=="meters"))return;
+    const dpr=Math.min(2,window.devicePixelRatio||1),W=Math.round(el.clientWidth*dpr),H=Math.round(el.clientHeight*dpr);
+    if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+    const g=c.getContext("2d");g.clearRect(0,0,W,H);
+    const ins=w.inputs||[],n=ins.length;
+    if(!n){wgText(g,W,H,dpr,"Keine Audioquelle gewählt");return}
+    if(!MET.obs){wgText(g,W,H,dpr,"OBS aus");return}
+    const lab=w.names!==false,lh=lab?Math.round(18*dpr):0,gap=Math.round(6*dpr),bw=(W-gap*(n+1))/n,top=gap,bh=H-lh-gap*2;
+    ins.forEach((nm,i)=>{
+      const x=gap+i*(bw+gap),mu=!!(MET.m&&MET.m[nm]),db=(MET.l&&MET.l[nm]!=null)?MET.l[nm]:-100;
+      const key=el.dataset.w+nm,prev=disp[key]!=null?disp[key]:-100,cur=Math.max(db,prev-60*dt);disp[key]=cur;
+      g.fillStyle="#1c2227";g.fillRect(x,top,bw,bh);
+      const fh=bh*Math.max(0,Math.min(1,(cur+60)/60)),y0=top+bh;
+      if(!mu){[[0,.7,"#3ddc84"],[.7,.9,"#f2b84b"],[.9,1,"#ff5252"]].forEach(s=>{const a=bh*s[0],b=Math.min(fh,bh*s[1]);if(b>a){g.fillStyle=s[2];g.fillRect(x,y0-b,bw,b-a)}})}
+      else{g.fillStyle="#555";g.fillRect(x,y0-fh,bw,fh)}
+      if(lab){g.fillStyle=mu?"#ff8a80":"#9aa5ad";g.font=Math.round(11*dpr)+"px sans-serif";g.textAlign="center";g.fillText(fit2(g,(mu?"🔇 ":"")+nm,bw),x+bw/2,H-Math.round(5*dpr))}
+    });
+  });
+}
+function widgetClick(ev,el){
+  const P=S.pages[S.cur],w=(P.widgets||[]).find(v=>v.id===el.dataset.w);if(!w)return;
+  if(edit&&ev.target.closest&&ev.target.closest("[data-wdel]")){if(confirm("Dieses Widget entfernen?")){P.widgets=(P.widgets||[]).filter(v=>v.id!==w.id);save();render()}return}
+  if(edit)return openWidget(w);
+  const fs=ev.target.closest&&ev.target.closest("[data-fs]");
+  if(fs){if(S.lockNoObs!==false&&obsState!=="ok"){toast("OBS läuft nicht. Gesperrt.");return}
+    const n=fs.dataset.n,c=fs.closest(".fc"),cur=parseInt(c.querySelector(".fp").textContent,10);if(isNaN(cur))return;
+    const pc=Math.max(0,Math.min(100,cur+(+fs.dataset.fs)));fdSet(c,pc);FD[n]=Date.now()+1500;vib(8);
+    fetch(api("/api/volume"),{method:"POST",body:JSON.stringify({inputName:n,percent:pc})}).catch(()=>{});return}
+  const fm=ev.target.closest&&ev.target.closest("[data-fm]");
+  if(fm){if(S.lockNoObs!==false&&obsState!=="ok"){toast("OBS läuft nicht. Gesperrt.");return}
+    fetch(api("/api/press"),{method:"POST",body:JSON.stringify({action:ACT[5],value:fm.dataset.fm})}).then(r=>r.json()).then(j=>{if(!j.ok)toast(j.error||"Fehler");setTimeout(poll,350)}).catch(()=>toast("Keine Verbindung zum PC"));return}
+  if(w.type&&w.type!=="meters")return;
+  const r=el.getBoundingClientRect(),n=(w.inputs||[]).length;if(!n)return;
+  const nm=w.inputs[Math.min(n-1,Math.max(0,Math.floor((ev.clientX-r.left)/(r.width/n))))];
+  if(S.lockNoObs!==false&&obsState!=="ok"){toast("OBS läuft nicht. Gesperrt.");return}
+  fetch(api("/api/press"),{method:"POST",body:JSON.stringify({action:ACT[5],value:nm})}).then(r=>r.json()).then(j=>toast(j.ok?"✓ "+nm:j.error||"Fehler")).catch(()=>toast("Keine Verbindung zum PC"));
+}
+const WT={meters:{n:"Audio-Pegel",i:"📊",w:2,h:3,inp:1,d:"Zeigt, wie laut deine Audioquellen gerade sind. Tippen schaltet stumm."},faders:{n:"Lautstärke-Regler",i:"🎚",w:2,h:3,inp:1,d:"Ein Schieberegler pro Audioquelle, mit Stumm-Knopf."},health:{n:"Stream-Gesundheit",i:"📈",w:2,h:2,d:"CPU, FPS, Bitrate, verlorene Frames. Warnt bei Problemen."},preview:{n:"OBS-Vorschau",i:"🖼",w:3,h:2,d:"Standbild der aktuellen Szene (alle paar Sekunden)."},twitch:{n:"Twitch-Status",i:"🟣",w:2,h:2,d:"Zuschauer, Follower, Titel und Kategorie deines Kanals. Twitch muss im PC-Fenster verbunden sein."},cpq:{n:"Kanalpunkte-Warteschlange",i:"🎟",w:3,h:3,d:"Eingelöste Kanalpunkte-Belohnungen warten hier, bis du oder dein Mod sie auslöst oder zurückgibt. Belohnungen legst du im PC-Fenster an. Für Mods freigebbar."},ads:{n:"Werbe-Timer",i:"⏳",w:2,h:2,d:"Zeigt, wann die nächste automatische Twitch-Werbung kommt, mit Knopf zum Verschieben."},twev:{n:"Twitch-Ereignisse",i:"🔔",w:3,h:3,d:"Neue Follower, Subs, Raids, Bits, Stammgäste und Hype-Momente, sobald sie passieren. Bei Raids gibt es einen Shoutout-Knopf."},chat:{n:"Twitch-Chat",i:"💬",w:3,h:4,ch:1,d:"Zeigt deinen Twitch-Chat zum Mitlesen. Das Tablet braucht dafür Internet."}};
+function wgxHtml(w){
+  if(w.type==="faders")return`<div class="fd">${(w.inputs||[]).map(n=>`<div class="fc" data-n="${esc(n)}"><div class="tr" data-n="${esc(n)}"><div class="fl"></div><div class="fp">–</div></div><div class="fs"><button data-fs="-1" data-n="${esc(n)}" aria-label="1 Prozent leiser">−</button><button data-fs="1" data-n="${esc(n)}" aria-label="1 Prozent lauter">+</button></div><button class="fm" data-fm="${esc(n)}">🔊</button><div class="fn">${esc(n)}</div></div>`).join("")}</div>`;
+  if(w.type==="health")return`<div class="hl"><span class="mut">…</span></div>`;
+  if(w.type==="twitch")return`<div class="twx"><span class="mut">…</span></div>`;
+  if(w.type==="twev")return`<div class="tvx"><span class="mut">…</span></div>`;
+  if(w.type==="cpq")return`<div class="tvx cpx"><span class="mut">…</span></div>`;
+  if(w.type==="ads")return`<div class="twx adx"><span class="mut">…</span></div>`;
+  if(w.type==="preview")return`<img class="pv2" alt="" draggable="false">`;
+  if(w.type==="chat")return w.channel?`<div class="chx" data-ch="${esc(w.channel.toLowerCase())}"></div>`:`<div class="chl mut" style="padding:8px">Kein Kanal eingetragen</div>`;
+  return""}
+
+/* Twitch-Chat (nur lesen): direkt von Twitch, ohne Login und ohne eingebettete Seite */
+const CHAT={};
+function chColor(n,c){if(c&&/^#[0-9a-f]{6}$/i.test(c))return c;let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;return"hsl("+(h%360)+",70%,65%)"}
+function chParse(line){
+  let tags={},rest=line;if(rest[0]==="@"){const k=rest.indexOf(" ");rest.slice(1,k).split(";").forEach(t=>{const e=t.indexOf("=");tags[t.slice(0,e)]=t.slice(e+1)});rest=rest.slice(k+1)}
+  const m=rest.match(/^:([^!\s]+)![^ ]* PRIVMSG #\S+ :([\s\S]*)$/);if(!m)return null;
+  let txt=m[2],act=false;if(txt.charCodeAt(0)===1&&/^\x01ACTION /.test(txt)){act=true;txt=txt.slice(8).replace(/\x01$/,"")}
+  const name=(tags["display-name"]||m[1]).replace(/\\s/g," ");
+  const cp=Array.from(txt),em=[];(tags.emotes||"").split("/").forEach(g=>{if(!g)return;const q=g.split(":");(q[1]||"").split(",").forEach(r=>{const a=r.split("-");em.push([+a[0],+a[1],q[0]])})});
+  em.sort((a,b)=>a[0]-b[0]);let out="",pos=0;
+  em.forEach(e=>{if(e[0]<pos)return;out+=esc(cp.slice(pos,e[0]).join(""))+`<img src="https://static-cdn.jtvnw.net/emoticons/v2/${encodeURIComponent(e[2])}/default/dark/1.0" alt="">`;pos=e[1]+1});
+  out+=esc(cp.slice(pos).join(""));
+  return`<div class="cm"><span class="cn" style="color:${chColor(name,tags.color)}">${esc(name)}</span>: <span${act?' class="cs"':""}>${out}</span></div>`}
+function chPaint(ch){const c=CHAT[ch];if(!c)return;document.querySelectorAll('.chx[data-ch="'+ch+'"]').forEach(el=>{
+  const near=el.scrollHeight-el.scrollTop-el.clientHeight<60||!el.dataset.init;el.dataset.init=1;
+  el.innerHTML=c.msgs.length?c.msgs.join(""):'<div class="mut">'+esc(c.st)+'</div>';if(near)el.scrollTop=el.scrollHeight})}
+function chOpen(ch){
+  const c=CHAT[ch]||(CHAT[ch]={msgs:[],st:"Verbinde …",ws:null,t:null});
+  if(c.ws||!window.WebSocket)return;c.st="Verbinde …";
+  let ws;try{ws=new WebSocket("wss://irc-ws.chat.twitch.tv:443")}catch(e){c.st="Chat nicht verfügbar";chPaint(ch);return}
+  c.ws=ws;
+  ws.onopen=()=>{ws.send("CAP REQ :twitch.tv/tags twitch.tv/commands");ws.send("PASS SCHMOOPIIE");ws.send("NICK justinfan"+(10000+Math.floor(Math.random()*80000)));ws.send("JOIN #"+ch)};
+  ws.onmessage=ev=>{String(ev.data).split("\r\n").forEach(l=>{if(!l)return;
+    if(l.indexOf("PING")===0){ws.send("PONG :tmi.twitch.tv");return}
+    if(/ 366 /.test(l)){c.st="Verbunden. Warte auf neue Nachrichten …";if(!c.msgs.length)chPaint(ch);return}
+    const h=chParse(l);if(h){c.msgs.push(h);if(c.msgs.length>80)c.msgs.shift();chPaint(ch)}})};
+  ws.onclose=()=>{c.ws=null;if(c.stop)return;c.st="Verbindung getrennt. Neuer Versuch …";if(!c.msgs.length)chPaint(ch);clearTimeout(c.t);c.t=setTimeout(()=>{if(CHAT[ch]&&!CHAT[ch].stop&&!document.hidden)chOpen(ch)},3000)};
+  ws.onerror=()=>{try{ws.close()}catch(e){}}}
+function chatSync(){
+  const want=new Set([...document.querySelectorAll(".chx")].map(e=>e.dataset.ch));
+  Object.keys(CHAT).forEach(k=>{if(!want.has(k)||document.hidden){const c=CHAT[k];c.stop=true;clearTimeout(c.t);if(c.ws){try{c.ws.close()}catch(e){}}c.ws=null}});
+  if(document.hidden)return;
+  want.forEach(k=>{const c=CHAT[k];if(c)c.stop=false;chOpen(k);chPaint(k)})}
+const FD={};
+function fdSet(c,pc){c.querySelector(".fl").style.height=pc+"%";c.querySelector(".fp").textContent=pc+"%"}
+$("#grid").addEventListener("pointerdown",ev=>{const tr=ev.target.closest&&ev.target.closest(".tr");if(!tr||edit||ARR)return;
+  if(S.lockNoObs!==false&&obsState!=="ok"){toast("OBS läuft nicht. Gesperrt.");return}
+  const n=tr.dataset.n;let last=0;
+  const set=e2=>{const r=tr.getBoundingClientRect();const pc=Math.max(0,Math.min(100,Math.round(100*(r.bottom-e2.clientY)/r.height)));fdSet(tr.parentNode,pc);FD[n]=Date.now()+1500;const now=Date.now();if(now-last>90||e2.type==="pointerup"){last=now;fetch(api("/api/volume"),{method:"POST",body:JSON.stringify({inputName:n,percent:pc})}).catch(()=>{})}};
+  try{tr.setPointerCapture(ev.pointerId)}catch(e){}
+  const mv=e2=>{set(e2);e2.preventDefault()},up=e2=>{set(e2);off()},cn=()=>off(),off=()=>{tr.removeEventListener("pointermove",mv);tr.removeEventListener("pointerup",up);tr.removeEventListener("pointercancel",cn)};
+  tr.addEventListener("pointermove",mv);tr.addEventListener("pointerup",up);tr.addEventListener("pointercancel",cn);set(ev);ev.preventDefault()});
+let LAST=null;
+function applyState(r){if(r)LAST=r;r=LAST;if(!r)return;const P=S.pages[S.cur];
+  document.querySelectorAll(".k[data-k]").forEach(b0=>{let b=b0;const d=P.cells[b.dataset.k];let on=false,lv=false,mu=false;
+    if(d&&r.obs){const a=d.action;
+      if(a===ACT[1])on=r.scene===d.value;else if(a===ACT[3])lv=!!(r.live&&r.live.active);else if(a===ACT[4])lv=!!(r.rec&&r.rec.active);
+      else if(a===ACT[5])mu=!!(r.mutes&&r.mutes[d.value]);else if(a==="OBS: Virtuelle Kamera an/aus")on=!!r.vcam;else if(a==="OBS: Replay-Puffer an/aus")on=!!r.replay;else if(a==="OBS: Studio-Modus an/aus")on=!!r.studio}
+    if(d&&d.action==="Twitch: Spoiler-Schild an/aus")on=!!r.spoiler;if(d&&d.action==="Twitch: Schutzmodus an/aus")on=!!r.shield;if(d&&d.action==="Kanalpunkte: Belohnungen pausieren an/aus")on=!!r.cpp;
+    const rc=d&&d.action==="Twitch: Raid starten"&&r.raidc?r.raidc[String(d.value||"").trim().replace(/^@/,"").toLowerCase()]:"";b.classList.toggle("rg",rc==="g");b.classList.toggle("ry",rc==="y");b.classList.toggle("rr",rc==="r");
+    if(d&&(d.icon2||d.label2||d.color2)){const alt=on||lv||mu;if((b.dataset.alt==="1")!==alt){const tmp=document.createElement("div");tmp.innerHTML=keyBtn(b.dataset.k,alt?Object.assign({},d,{icon:d.icon2||d.icon,label:d.label2||d.label,color:d.color2||d.color,nobg:d.color2?false:d.nobg}):d);const nb=tmp.firstChild;if(alt)nb.dataset.alt="1";if(b.dataset.o)nb.dataset.o=b.dataset.o;b.replaceWith(nb);b=nb}}
+    b.classList.toggle("st-on",on);b.classList.toggle("st-live",lv);b.classList.toggle("st-mute",mu)});cdPaint();
+  document.querySelectorAll(".fc").forEach(c=>{const n=c.dataset.n,mu=!!(r.mutes&&r.mutes[n]);c.classList.toggle("mu",mu);c.querySelector("[data-fm]").textContent=mu?"🔇":"🔊";if((FD[n]||0)>Date.now())return;const v=r.vols&&r.vols[n];if(v!=null)fdSet(c,v)});
+  document.querySelectorAll(".tvx:not(.cpx)").forEach(el=>{const l=(r.tev||[]).slice().reverse(),k=l.map(e=>e.id).join(",")+"|"+!!r.tw;if(el.dataset.k===k)return;el.dataset.k=k;
+    if(!r.tw){el.innerHTML='<span class="mut">Twitch ist nicht verbunden. Verbinde es im PC-Fenster.</span>';return}if(!l.length){el.innerHTML='<span class="mut">Noch keine Ereignisse. Neue Follower, Subs, Raids und Bits erscheinen hier.</span>';return}
+    const ic={follow:"❤",sub:"⭐",gift:"🎁",raid:"🚀",bits:"💎",back:"👋",hype:"🔥",cp:"🎟",ad:"⏳"},tm=t=>new Date(t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+    el.innerHTML=l.map(e=>`<div class="ev ${e.type}"><span>${ic[e.type]||"•"} <b>${esc(e.name)}</b> ${esc(e.text)} <small class="mut">${tm(e.t)}</small></span>${e.raid&&e.login&&!MOD?`<button class="tb on" data-so="${esc(e.login)}">Shoutout</button>`:""}</div>`).join("")});
+  document.querySelectorAll(".cpx").forEach(el=>{const l=r.rq,k=JSON.stringify(l||null)+"|"+!!r.tw+(r.cpp?"p":"");if(el.dataset.k===k)return;el.dataset.k=k;
+    if(l===undefined){el.innerHTML='<span class="mut">Die Warteschlange ist für dich nicht freigegeben.</span>';return}if(!r.tw&&!MOD){el.innerHTML='<span class="mut">Twitch ist nicht verbunden. Verbinde es im PC-Fenster.</span>';return}
+    el.innerHTML=(r.cpp?'<div style="color:#f2b84b;font-weight:700;margin-bottom:4px">⏸ Belohnungen sind pausiert</div>':"")+(l.length?l.map(x=>`<div class="ev"><span>🎟 <b>${esc(x.user)}</b>: ${esc(x.title)}${x.input?` <i>„${esc(x.input)}“</i>`:""}${x.link?"":' <small class="mut">(ohne Taste)</small>'}</span><button class="tb on" data-rqok="${esc(x.id)}">▶ Auslösen</button><button class="tb" data-rqno="${esc(x.id)}" title="Punkte zurückgeben">✕</button></div>`).join(""):'<span class="mut">Keine wartenden Einlösungen.</span>')});
+  document.querySelectorAll(".adx").forEach(el=>{const a=r.ads;el.style.fontSize=Math.max(11,Math.min(19,Math.floor(el.clientHeight/6)))+"px";
+    if(!r.tw){el.innerHTML='<span class="mut">Twitch ist nicht verbunden.</span>';return}if(!a||!a.next_ad_at){el.dataset.na="";el.innerHTML='<div class="mut">⏳ Keine Werbung geplant</div><div class="mut" style="font-size:.8em">Nur während du live bist und als Affiliate oder Partner.</div>';return}
+    el.dataset.na=a.next_ad_at;el.dataset.sn=a.snooze_count;el.dataset.du=a.duration;adPaint(el)});
+  hypeUI(r);
+  document.querySelectorAll(".twx:not(.adx)").forEach(el=>{const t=r.tw;el.style.fontSize=Math.max(11,Math.min(19,Math.floor(el.clientHeight/7)))+"px";
+    if(!t){el.innerHTML='<span class="mut">Twitch ist nicht verbunden. Verbinde es im PC-Fenster.</span>';return}if(t.wait){el.innerHTML='<span class="mut">Lade Twitch-Daten …</span>';return}
+    const up=t.live&&t.since?(()=>{const m=Math.max(0,Math.floor((Date.now()-new Date(t.since).getTime())/60000));return Math.floor(m/60)+":"+String(m%60).padStart(2,"0")+" h"})():"";
+    el.innerHTML=(t.live?`<div><span class="big">👁 ${t.viewers}</span> <span style="color:#ff5252;font-weight:700">LIVE</span> ${up}</div>`:`<div class="mut">Offline</div>`)+(t.followers!=null?`<div>❤ <b>${t.followers}</b> Follower</div>`:"")+`<div class="t1">${esc(t.title||"")}</div><div class="t1 mut">${esc(t.game||"")}</div>`});
+  document.querySelectorAll(".hl").forEach(el=>{if(!el.parentNode.classList.contains("wgx")||el.parentNode.querySelector("iframe"))return;const hh=r.health;
+    if(!r.obs||!hh){el.innerHTML='<span class="mut">OBS aus</span>';el.classList.remove("warn");return}
+    const dp=hh.total?100*hh.drop/hh.total:0,bad=hh.live&&(dp>1||hh.cong>30)||(hh.cpu!=null&&hh.cpu>85);
+    el.style.fontSize=Math.max(11,Math.min(20,Math.floor(el.clientHeight/6)))+"px";el.classList.toggle("warn",!!bad);
+    el.innerHTML=`<div>CPU <b>${hh.cpu==null?"–":hh.cpu+" %"}</b> · FPS <b>${hh.fps==null?"–":hh.fps}</b></div>`+(hh.live?`<div>Bitrate <b>${hh.kbps==null?"…":hh.kbps+" kbps"}</b></div><div>Verloren <b>${hh.drop}</b> (${dp.toFixed(2)} %)</div><div>Stau <b>${hh.cong} %</b></div>`:`<div class="mut">Nicht live</div>`)})}
+let pvOn=false;
+function previewSync(){const has=wgList(S.pages[S.cur]).some(w=>w.type==="preview");if(!has||document.hidden){pvOn=false;return}if(pvOn)return;pvOn=true;pvLoop()}
+function pvLoop(){const img=document.querySelector(".pv2");if(!pvOn||!img||document.hidden){pvOn=false;return}
+  const iv={"Sparsam":3000,"Normal":1500,"Flüssig":700}[S.meterQ||"Normal"]||1500;
+  if(obsState!=="ok"){setTimeout(pvLoop,2000);return}
+  const w=Math.max(240,Math.min(800,Math.round(img.clientWidth*(devicePixelRatio>1?1.3:1)))),nx=new Image();
+  nx.onload=()=>{const i2=document.querySelector(".pv2");if(i2)i2.src=nx.src;setTimeout(pvLoop,iv)};nx.onerror=()=>setTimeout(pvLoop,iv*2);nx.src=api("/api/preview?w="+w+"&_="+Date.now())}
+document.addEventListener("visibilitychange",()=>{previewSync();chatSync();if(!document.hidden)wl()});
+function widgetChooser(at){show(`<h2>Widget hinzufügen</h2>`+Object.keys(WT).map(t=>`<button class="tb" data-wt="${t}" style="display:block;width:100%;margin-top:8px;text-align:left">${WT[t].i} <b>${WT[t].n}</b><div class="mut" style="font-weight:400">${WT[t].d}</div></button>`).join("")+`<div class="row end"><button class="tb" id="xx">Abbrechen</button></div>`,ev=>{const b=ev.target.closest("button");if(!b)return;if(b.id=="xx")return closeOv();const t=b.dataset.wt;if(!t)return;
+  if(at){closeOv();openWidget(null,at,null,t)}else addWidgetFromSettings(t)})}
+function rectFree(P,x,y,w,h,skip){
+  if(x<0||y<0||x+w>S.cols||y+h>S.rows)return false;
+  for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(P.cells[yy+"_"+xx])return false;
+  return !(P.widgets||[]).some(o=>o.id!==skip&&x<o.x+o.w&&o.x<x+w&&y<o.y+o.h&&o.y<y+h);
+}
+function freeRect(P,w,h){for(let y=0;y+h<=S.rows;y++)for(let x=0;x+w<=S.cols;x++)if(rectFree(P,x,y,w,h))return{x,y,w,h};return null}
+function addWidgetFromSettings(type){const P=S.pages[S.cur],T=WT[type||"meters"],r=freeRect(P,T.w,T.h)||freeRect(P,2,2)||freeRect(P,1,2)||freeRect(P,1,1);closeOv();
+  if(!r){toast("Kein Platz auf dieser Seite. Mache das Raster größer oder entferne Tasten.");return}openWidget(null,null,r,type)}
+function openWidget(w,at,size,type){
+  const P=S.pages[S.cur],isNew=!w,ty=w?(w.type||"meters"):(type||"meters"),T=WT[ty];let all=[];
+  const k=at?at.split("_").map(Number):[0,0],sz=size||{x:k[1],y:k[0],w:Math.min(T.w,S.cols-k[1])||1,h:Math.min(T.h,S.rows-k[0])||1};
+  const e=w?JSON.parse(JSON.stringify(w)):{id:"w"+Date.now().toString(36),type:ty,x:sz.x,y:sz.y,w:sz.w,h:sz.h,inputs:[],names:true,channel:""};e.type=ty;
+  const num=(id,lo,hi,d)=>{const el=$(id);const v=el?parseInt(el.value,10):d;return isNaN(v)?d:Math.max(lo,Math.min(hi,v))};
+  const read=()=>{if(!$("#wS"))return;if(T.inp)e.inputs=[...document.querySelectorAll("#sheet input[data-n]")].filter(c=>c.checked).map(c=>all[+c.dataset.n]);
+    e.w=num("#wW",1,S.cols,e.w);e.h=num("#wH",1,S.rows,e.h);e.x=num("#wX",1,S.cols,e.x+1)-1;e.y=num("#wY",1,S.rows,e.y+1)-1;if($("#wN"))e.names=$("#wN").checked;if($("#wC")){const v=$("#wC").value.trim(),m=v.match(/twitch\.tv\/(?:popout\/|embed\/|moderator\/)?([A-Za-z0-9_]+)/i);e.channel=(m?m[1]:v).replace(/[^A-Za-z0-9_]/g,"")}};
+  const draw=()=>{
+    const ls=(LISTS&&LISTS.audio)||[];all=[...new Set([...e.inputs,...ls])];
+    show(`<h2>${T.i} ${T.n}</h2><div class="mut">${T.d}</div>${isNew?"":'<div class="mut" style="margin-top:6px">Tipp: Zum Verschieben im Bearbeiten-Modus das Widget gedrückt halten und ziehen. Auf manchen Tablets klappt das nur mit zwei Fingern.</div>'}
+    ${T.inp?`<label>Welche Audioquellen sollen angezeigt werden?</label>
+    <div>${all.length?all.map((n,i)=>`<label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin:6px 0"><input type="checkbox" data-n="${i}" style="width:auto"${e.inputs.includes(n)?" checked":""}> ${esc(n)}</label>`).join(""):'<div class="mut">Keine Liste verfügbar. OBS muss laufen.</div>'}</div>`:""}
+    ${T.ch?`<label>Twitch-Kanal<input id="wC" value="${esc(e.channel||"")}" placeholder="z. B. blackkrocko" maxlength="120"></label><div class="mut" style="margin-top:4px">Nur der Kanalname, oder du fügst die Twitch-Adresse ein, dann nimmt die App den Namen heraus.<br>Der Chat wird direkt von Twitch gelesen (nur lesen, kein Login nötig).</div>`:""}
+    ${T.inp?`<label>Mod-Zugriff</label><div class="row"><button class="tb${e.mod?" on":""}" id="wMod">${e.mod?"✓ Mod darf dieses Widget nutzen":"Mod darf dieses Widget nutzen"}</button></div><div class="mut" style="margin-top:4px">Der Mod kann dann Regler und Stumm-Knopf dieser Audioquellen bedienen.</div>`:""}
+    <div class="row"><label>Breite (Felder)<input type="number" id="wW" min="1" max="${S.cols}" value="${e.w}"></label><label>Höhe (Felder)<input type="number" id="wH" min="1" max="${S.rows}" value="${e.h}"></label></div>
+    <div class="row"><label>Spalte<input type="number" id="wX" min="1" max="${S.cols}" value="${e.x+1}"></label><label>Zeile<input type="number" id="wY" min="1" max="${S.rows}" value="${e.y+1}"></label></div>
+    ${ty==="meters"?`<label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="wN" style="width:auto"${e.names!==false?" checked":""}> Namen anzeigen</label>`:""}
+    <div class="row end">${isNew?"":'<button class="tb del" id="wD">Löschen</button>'}<button class="tb" id="xx">Abbrechen</button><button class="tb on" id="wS">Speichern</button></div>`,ev=>{
+      const t=ev.target.closest("button");if(!t)return;
+      if(t.id=="xx")return closeOv();
+      if(t.id=="wMod"){read();if(e.mod)delete e.mod;else e.mod=true;draw();return}
+      if(t.id=="wD"){P.widgets=(P.widgets||[]).filter(v=>v.id!==e.id);save();closeOv();render();return}
+      if(t.id=="wS"){read();
+        if(T.inp&&!e.inputs.length){toast("Wähle mindestens eine Audioquelle.");return}
+        if(T.ch&&!e.channel){toast("Trage deinen Twitch-Kanal ein.");return}
+        if(!rectFree(P,e.x,e.y,e.w,e.h,e.id)){toast("Dort ist kein Platz: Tasten oder andere Widgets liegen im Weg, oder es ragt über das Raster hinaus.");return}
+        P.widgets=(P.widgets||[]).filter(v=>v.id!==e.id).concat(e);save();closeOv();render()}});
+  };
+  draw();
+  if(T.inp)refreshLists().then(()=>{if($("#wS")){read();if(isNew&&T.inp&&!e.inputs.length)e.inputs=((LISTS&&LISTS.audio)||[]).slice(0,4);draw()}});
+}
+$("#foot").onclick=()=>show(`<h2>Über BK TabPad</h2><p class="mut">BK TabPad ist kostenlos und von Creator für Creator gemacht. Wenn es dir gefällt, schau gern auf meinen Kanälen vorbei:</p>
+  ${[["Twitch: blackkrocko","https://www.twitch.tv/blackkrocko"],["YouTube: @Blackkrocko","https://www.youtube.com/@Blackkrocko"],["Discord-Community","https://discord.gg/a5kaGDQ7nc"]].map(l=>`<a class="tb" href="${l[1]}" target="_blank" rel="noopener" style="display:block;text-decoration:none;text-align:center;margin:8px 0">${l[0]}</a>`).join("")}
+  <p class="mut" style="font-size:13px;margin-top:10px">Idee, Konzept und Tests: BlackKrocko. Programmiert in Zusammenarbeit mit der KI Claude (Anthropic).<br>Kostenlos und ohne Gewähr, Nutzung auf eigenes Risiko. Halte BK TabPad aktuell, besonders bei Sicherheitsupdates.<br>Freie Software unter der GNU AGPL-3.0 mit Zusatzbedingungen. Quelltext: <a href="https://github.com/BlackKrocko/bk-tabpad" target="_blank" rel="noopener">github.com/BlackKrocko/bk-tabpad</a></p>
+  <div class="row end"><button class="tb on" id="xx">Schließen</button></div>`);
+$("#emScenes").onclick=()=>scenesToKeys();
+$("#emHelp").onclick=()=>$("#bHelp").click();
+let dg=null,justDragged=false;
+function moveCell(P,from,to){const a=P.cells[from],b=P.cells[to];if(from===to||!a)return;if(b)P.cells[from]=b;else delete P.cells[from];P.cells[to]=a}
+function freeKey(P){for(let y=0;y<S.rows;y++)for(let x=0;x<S.cols;x++)if(!P.cells[y+"_"+x])return y+"_"+x;return null}
+function endDrag(){if(!dg)return;const d=dg;dg=null;if(d.g)d.g.remove();d.b.style.opacity="";if(d.t)d.t.classList.remove("drop");return d}
+$("#grid").addEventListener("click",ev=>{if(justDragged){ev.stopPropagation();ev.preventDefault()}},true);
+$("#grid").addEventListener("pointerdown",ev=>{if(!edit)return;const b=ev.target.closest(".k");if(!b||b.classList.contains("empty"))return;dg={k:b.dataset.k,b,x:ev.clientX,y:ev.clientY,on:false}});
+addEventListener("pointermove",ev=>{if(!dg)return;
+  if(!dg.on){if(Math.hypot(ev.clientX-dg.x,ev.clientY-dg.y)<10)return;dg.on=true;const r=dg.b.getBoundingClientRect(),g=dg.b.cloneNode(true);
+    g.style.cssText+=`;position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;opacity:.85;pointer-events:none;z-index:50`;
+    document.body.appendChild(g);dg.g=g;dg.ox=ev.clientX-r.left;dg.oy=ev.clientY-r.top;dg.b.style.opacity=".3"}
+  dg.g.style.left=(ev.clientX-dg.ox)+"px";dg.g.style.top=(ev.clientY-dg.oy)+"px";
+  const el=document.elementFromPoint(ev.clientX,ev.clientY),n=el&&el.closest(".k,[data-p]");
+  if(dg.t&&dg.t!==n)dg.t.classList.remove("drop");
+  dg.t=n&&n!==dg.b?n:null;if(dg.t)dg.t.classList.add("drop");ev.preventDefault()},{passive:false});
+addEventListener("pointerup",()=>{if(!dg)return;const on=dg.on,k=dg.k,t=dg.t,d=endDrag();if(!on)return;
+  justDragged=true;setTimeout(()=>justDragged=false,60);const P=S.pages[S.cur];
+  if(t&&t.dataset.k)moveCell(P,k,t.dataset.k);
+  else if(t&&t.dataset.p&&t.dataset.p!="new"&&+t.dataset.p!==S.cur){const Q=S.pages[+t.dataset.p],f=freeKey(Q);
+    if(f){Q.cells[f]=P.cells[k];delete P.cells[k];toast("Verschoben auf "+Q.name)}else toast("Diese Seite ist voll")}
+  save();render()});
+addEventListener("pointercancel",()=>endDrag());
+
+/* Widgets im Bearbeiten-Modus verschieben */
+let wd=null;
+function wdCell(ev){const g=$("#grid").getBoundingClientRect(),cw=g.width/S.cols,ch=g.height/S.rows;return{cw,ch,g,c:Math.floor((ev.clientX-g.left)/cw),r:Math.floor((ev.clientY-g.top)/ch)}}
+$("#grid").addEventListener("pointerdown",ev=>{if(!edit||ev.target.closest("[data-wdel]"))return;const el=ev.target.closest(".wg[data-w]");if(!el)return;
+  const P=S.pages[S.cur],w=(P.widgets||[]).find(v=>v.id===el.dataset.w);if(!w)return;const m=wdCell(ev);
+  wd={w,el,x:ev.clientX,y:ev.clientY,on:false,dx:Math.max(0,Math.min(w.w-1,m.c-w.x)),dy:Math.max(0,Math.min(w.h-1,m.r-w.y)),nx:w.x,ny:w.y,ok:true}});
+addEventListener("pointermove",ev=>{if(!wd)return;
+  if(!wd.on){if(Math.hypot(ev.clientX-wd.x,ev.clientY-wd.y)<10)return;wd.on=true;wd.g=document.createElement("div");wd.g.className="wdrop";document.body.appendChild(wd.g);wd.el.style.opacity=".4"}
+  const m=wdCell(ev),w=wd.w;wd.nx=Math.max(0,Math.min(S.cols-w.w,m.c-wd.dx));wd.ny=Math.max(0,Math.min(S.rows-w.h,m.r-wd.dy));
+  wd.ok=rectFree(S.pages[S.cur],wd.nx,wd.ny,w.w,w.h,w.id);
+  Object.assign(wd.g.style,{left:(m.g.left+wd.nx*m.cw)+"px",top:(m.g.top+wd.ny*m.ch)+"px",width:(w.w*m.cw)+"px",height:(w.h*m.ch)+"px"});wd.g.classList.toggle("bad",!wd.ok);ev.preventDefault()},{passive:false});
+addEventListener("pointerup",()=>{if(!wd)return;const d=wd;wd=null;if(d.g)d.g.remove();d.el.style.opacity="";if(!d.on)return;
+  justDragged=true;setTimeout(()=>justDragged=false,60);
+  if(d.ok){d.w.x=d.nx;d.w.y=d.ny;save();render()}else toast("Dort ist kein Platz.")});
+addEventListener("pointercancel",()=>{if(wd){if(wd.g)wd.g.remove();wd.el.style.opacity="";wd=null}});
+render();
+function modLock(st,err){MLOCK=true;const n=(()=>{try{return localStorage.getItem("bk-modname")||""}catch(e){return""}})();
+  if(st==="pendingc"){$("#mlockc").innerHTML=`<h2 style="margin-top:0">🔐 Gerät koppeln</h2><p class="mut">Dieses Gerät ist neu. Der Streamer sieht jetzt einen 6-stelligen Kopplungscode. Frag ihn danach, zum Beispiel im Discord-Sprachkanal, und gib ihn hier ein.</p>${err?`<p style="color:#ff6b6b">${esc(err)}</p>`:""}<input id="mCode" inputmode="numeric" maxlength="6" placeholder="Code" style="text-align:center;letter-spacing:.3em;font-size:26px"><button class="tb on" id="mPair">Koppeln</button><p class="mut" style="margin-top:10px">Danach erkennt der Streamer dieses Gerät wieder und muss beim nächsten Mal nur noch auf „Erlauben“ tippen.</p>`;$("#mlock").classList.add("on");return}
+  const head=st==="pending"?"Warte auf Freigabe …":st==="ended"?"Stream beendet":st==="denied"?"Anfrage abgelehnt":st==="off"||st==="kicked"?"Zugang beendet":"Mod-Zugang";
+  const txt=st==="pending"?"Der Streamer muss dein Gerät erst erlauben. Lass diese Seite offen.":st==="ended"?"Deine Freigabe ist abgelaufen. Beim nächsten Stream kannst du neu anfragen.":st==="denied"?"Der Streamer hat die Anfrage abgelehnt. Du kannst es in einigen Minuten erneut versuchen.":st==="kicked"?"Der Streamer hat die Verbindung getrennt. Du kannst neu anfragen.":st==="off"?"Der Mod-Zugang ist gerade abgeschaltet oder der Link ist nicht mehr gültig.":"Trage deinen Namen ein und bitte den Streamer um Freigabe.";
+  $("#mlockc").innerHTML=`<h2 style="margin-top:0">🛡 ${head}</h2><p class="mut">${txt}</p>${err?`<p style="color:#ff6b6b">${esc(err)}</p>`:""}${st==="pending"?"":`<input id="mName" maxlength="20" placeholder="Dein Name (z. B. Twitch-Name)" value="${esc(MFIX||n)}"${MFIX?" readonly":""}><button class="tb on" id="mAsk">Freigabe anfragen</button>`}`;
+  $("#mlock").classList.add("on")}
+$("#mlock").onclick=ev=>{if(ev.target.id==="mPair"){const c=($("#mCode").value||"").trim();if(!/^\d{6}$/.test(c)){$("#mCode").focus();return}
+    fetch(api("/api/modreq"),{method:"POST",body:JSON.stringify({code:c})}).then(r=>r.ok?r.json():{ok:false,state:"off"}).then(j=>{if(j.ok){mSt="";modWatch()}else modLock(j.state==="pending"?"pendingc":j.state||"none",j.error)}).catch(()=>modLock("pendingc","Keine Verbindung."));return}
+  if(ev.target.id!=="mAsk")return;const n=($("#mName").value||"").trim();if(!n){$("#mName").focus();return}try{localStorage.setItem("bk-modname",n)}catch(e){}
+  fetch(api("/api/modreq"),{method:"POST",body:JSON.stringify({name:n})}).then(r=>r.ok?r.json():{ok:false,state:"off"}).then(j=>{if(j.ok){mSt="";modWatch()}else modLock(j.state||"none",j.error)}).catch(()=>modLock("none","Keine Verbindung."))};
+function modOpen(){MLOCK=false;$("#mlock").classList.remove("on");fetch(cfgUrl()).then(r=>r.json()).then(c=>{if(c&&c.pages){S=c;render();poll()}}).catch(()=>{})}
+let inKey="",mqk="";
+function modIn(l,qk){const k2=qk.join("|");if(k2!==mqk){mqk=k2;$("#mQ").innerHTML=qk.map(t=>`<button class="tb" data-q="${esc(t)}">${esc(t)}</button>`).join("")}
+  const k=l.map(x=>x.id).join(",");if(k===inKey)return;const neu=l.some(x=>!inKey.split(",").includes(String(x.id)));inKey=k;const q=$("#modq");
+  q.innerHTML=l.map(x=>`<div class="rq msg"><span>${x.text?"💬 Streamer: "+esc(x.text):"✓ Gelesen"}<br><small class="mut">auf: ${esc(x.q)}</small></span><button class="tb on" data-in="${x.id}">OK</button></div>`).join("");q.classList.toggle("on",!!l.length);if(neu&&l.length)vib([40,60,40])}
+function mSend(tx){tx=(tx||"").trim();if(!tx)return;fetch(api("/api/modmsg"),{method:"POST",body:JSON.stringify({text:tx})}).then(r=>r.json()).then(j=>{toast(j.ok?"✓ Gesendet":j.error||"Fehler");if(j.ok&&$("#mTx").value.trim()===tx)$("#mTx").value=""}).catch(()=>toast("Keine Verbindung"))}
+$("#mmsg").onclick=ev=>{const t=ev.target.closest("button");if(!t)return;if(t.dataset.q)mSend(t.dataset.q);else if(t.id=="mSend")mSend($("#mTx").value)};
+$("#mTx").onkeydown=ev=>{if(ev.key==="Enter")mSend($("#mTx").value)};
+let mSt="";async function modWatch(){if(!MOD)return;let st="off";try{const r=await fetch(api("/api/me"));if(r.ok){const m=await r.json();st=m.role==="mod"?m.state+(m.state==="pending"&&m.needCode?"c":""):"off";$("#mmsg").classList.toggle("on",m.msg!==false&&st==="ok");modIn(m.inbox||[],m.quick||[])}}catch(e){return}
+  if(st===mSt)return;const was=mSt;mSt=st;if(st==="ok")modOpen();else modLock(st)}
+const ME=fetch(api("/api/me")).then(r=>r.json()).then(m=>{if(m&&m.role==="mod"){MOD=true;MFIX=m.fixed||"";MLOCK=true;document.body.classList.add("mod");edit=false;S.pages=[{name:"Mod",cells:{},widgets:[]}];S.starter=false;render();modWatch();setInterval(modWatch,2500)}}).catch(()=>{});
+ME.then(()=>MOD?{}:fetch(cfgUrl()).then(r=>r.json())).then(c=>{if(c&&c.pages){c.pages.forEach(p=>Object.values(p.cells).forEach(d=>{if(d.action==="Mikrofon stumm/laut")d.action=ACT[5]}));S=c;render();poll()}}).catch(()=>toast("Keine Verbindung zum PC"));
+fetch(api("/api/version")).then(r=>r.json()).then(v=>{$("#foot").textContent="Made by BlackKrocko · Folge mir gern auf Twitch & YouTube · v"+v.version}).catch(()=>{});
+fetch(api("/api/icons")).then(r=>r.json()).then(l=>{ICONS=l}).catch(()=>{});
+</script>
+</body>
+</html>

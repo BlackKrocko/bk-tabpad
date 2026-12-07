@@ -1,0 +1,38 @@
+name: Setup bauen
+
+# Baut die Setup-Datei auf einem sauberen Windows-Rechner von GitHub.
+# Startet nur von Hand (Actions -> "Setup bauen" -> "Run workflow") oder bei einem neuen Versions-Tag.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Quelltext holen
+        uses: actions/checkout@v4
+
+      - name: Inno Setup pruefen
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+
+      - name: Bauen
+        shell: cmd
+        env:
+          CI: "true"
+        run: Bauen.bat
+
+      - name: Ergebnis hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: BK-TabPad-Setup
+          path: |
+            Fertig/BK-TabPad-Setup-*.exe
+            Fertig/Pruefsumme.txt
+          if-no-files-found: error

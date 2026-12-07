@@ -1,0 +1,84 @@
+﻿﻿================================================================================
+LIZENZ – BK TABPAD
+Version 2.0 | © 2026 BlackKrocko
+================================================================================
+
+Vielen Dank, dass du BK TabPad nutzt!
+BK TabPad ist ein kostenloses Steuerpult für OBS Studio und Twitch,
+„von Creator für Creator“.
+
+BK TabPad ist freie Software (Open Source). Der Quelltext liegt offen auf:
+  https://github.com/BlackKrocko/bk-tabpad
+
+1. DIE LIZENZ
+Der Programmcode steht unter der GNU Affero General Public License,
+Version 3 (AGPL-3.0), mit den Zusatzbedingungen in Abschnitt 3.
+Der vollständige englische Lizenztext liegt als Datei LICENSE im
+Programmordner und auf der GitHub-Seite. Rechtlich verbindlich ist der
+englische Text. Die folgende Zusammenfassung soll ihn nur verständlich
+machen.
+
+2. WAS DU DARFST (KURZ ERKLÄRT)
+a) BK TabPad kostenlos nutzen, privat und in deinen Streams und Videos,
+   auch wenn deine Kanäle monetarisiert sind.
+b) Den Quelltext lesen, prüfen, verändern und selbst bauen.
+c) BK TabPad und veränderte Fassungen weitergeben. Dann gilt: Du gibst den
+   Quelltext unter derselben Lizenz mit (bzw. verlinkst ihn), du behältst
+   alle Lizenz- und Urheberhinweise bei, und du hältst dich an die
+   Zusatzbedingungen in Abschnitt 3.
+Bitte verlinke trotzdem am liebsten die offizielle Download-Seite. Nur dort
+bekommst du die geprüfte Fassung mit Prüfsumme und Update-Hinweis.
+
+3. ZUSATZBEDINGUNGEN (nach Abschnitt 7 der AGPL-3.0)
+a) Namensnennung: Der Hinweis „Made by BlackKrocko“ und der Hinweis auf
+   die Entstehung müssen in der Programmoberfläche sichtbar bleiben, auch in
+   veränderten Fassungen.
+b) Kennzeichnung: Veränderte Fassungen müssen deutlich als verändert
+   gekennzeichnet sein und dürfen nicht als offizielle Fassung von
+   BlackKrocko ausgegeben werden.
+c) Name und Marke: Veränderte Fassungen dürfen nicht „BK TabPad“ heißen und
+   den Namen „BlackKrocko“ nur für die Namensnennung nach a) verwenden.
+   Die Lizenz gibt keine Rechte am Namen „BK TabPad“, am Namen
+   „BlackKrocko“, am Krokodil-Maskottchen oder an den Logos.
+d) Grafiken: Das Krokodil-Maskottchen, das Programmsymbol (BKTabPad.ico,
+   public/img/icon.png), die Bilder public/img/bk-*.png und die Bilder im
+   Ordner installer stehen NICHT unter der AGPL-3.0. Alle Rechte daran
+   liegen bei BlackKrocko. Du darfst sie nur zusammen mit der unveränderten,
+   offiziellen Fassung von BK TabPad nutzen und weitergeben. Wer eine
+   veränderte Fassung verbreitet, ersetzt sie durch eigene Grafiken.
+
+4. DATENSCHUTZ UND VERBINDUNGEN
+BK TabPad läuft auf deinem eigenen PC. Es werden keine Nutzerdaten,
+Passwörter oder Telemetriedaten an den Entwickler übertragen. Verbindungen
+zu Dritten entstehen nur für Funktionen, die du selbst nutzt: Twitch (wenn
+du dein Konto verbindest), Cloudflare (nur bei eingeschaltetem Fernzugriff)
+und GitHub (Prüfung auf neue Versionen, ohne Nutzerdaten).
+
+5. FREMDE BESTANDTEILE
+Mitgeliefert werden Node.js (MIT-Lizenz, https://nodejs.org), cloudflared
+(Apache-2.0, https://github.com/cloudflare/cloudflared) und ein
+QR-Code-Generator von Kazuhiko Arase (MIT-Lizenz, Datei qr/LICENSE.txt).
+Für sie gelten ihre eigenen Lizenzen.
+BK TabPad ist ein unabhängiges Community-Projekt und steht in keiner
+offiziellen Verbindung zu OBS Studio, Twitch, Elgato/Corsair, Discord,
+Cloudflare oder TeamSpeak. Die Namen sind Marken ihrer Inhaber.
+
+6. ENTSTEHUNG
+Idee, Konzept und Tests stammen von BlackKrocko. Programmiert wurde
+BK TabPad in Zusammenarbeit mit der KI Claude (Anthropic).
+
+7. HAFTUNGSAUSSCHLUSS
+Die Software wird kostenlos und „wie besehen“ ohne jede Gewährleistung zur
+Verfügung gestellt (siehe Abschnitte 15 und 16 der AGPL-3.0). Die Nutzung
+erfolgt auf eigene Gefahr. Soweit gesetzlich zulässig, haftet der
+Entwickler nicht für direkte oder indirekte Schäden, Datenverluste oder
+Stream-Ausfälle. Halte BK TabPad aktuell, besonders bei Sicherheitsupdates.
+
+================================================================================
+Offizielle Links & Support:
+  Download:  https://github.com/BlackKrocko/bk-tabpad/releases/latest
+  Quelltext: https://github.com/BlackKrocko/bk-tabpad
+  Discord:   https://discord.gg/a5kaGDQ7nc
+  Twitch:    https://www.twitch.tv/blackkrocko
+  YouTube:   https://www.youtube.com/@Blackkrocko
+================================================================================
