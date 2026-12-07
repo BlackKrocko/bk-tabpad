@@ -10,9 +10,14 @@ on:
 permissions:
   contents: read
 
+# Bei einem Versions-Tag (z. B. v1.0.9) legt GitHub zusätzlich einen ENTWURF für das Release an.
+# Ein Entwurf ist nicht öffentlich. Veröffentlicht wird erst, wenn BlackKrocko ihn von Hand freigibt.
+
 jobs:
   build:
     runs-on: windows-latest
+    permissions:
+      contents: write
     steps:
       - name: Quelltext holen
         uses: actions/checkout@v4
@@ -36,3 +41,12 @@ jobs:
             Fertig/BK-TabPad-Setup-*.exe
             Fertig/Pruefsumme.txt
           if-no-files-found: error
+
+      - name: Release-Entwurf anlegen (nur bei Versions-Tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart("v")
+          gh release create "${{ github.ref_name }}" --draft --title "$v" --notes "Text folgt" (Get-ChildItem Fertig\BK-TabPad-Setup-*.exe).FullName Fertig\Pruefsumme.txt
