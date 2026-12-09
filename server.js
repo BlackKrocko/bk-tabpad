@@ -353,14 +353,15 @@ async function setItem(v, on) {
 }
 // ---- Windows-Tastendrücke (Medientasten, Tastenkürzel, Text einfügen) ----
 const MEDIA = { "Play/Pause": 0xB3, "Nächster Titel": 0xB0, "Vorheriger Titel": 0xB1, "Stopp": 0xB2, "Stumm": 0xAD, "Leiser": 0xAE, "Lauter": 0xAF };
-// Tastendrücke, Text und Sounds erledigt BKTabPad.exe selbst mit Windows-Funktionen (kein PowerShell)
-const helper = (args, opt = {}) => new Promise((res, rej) => {
-  if (!SCHUTZ || !fs.existsSync(SCHUTZ)) return rej(new Error(process.platform === "win32" ? "BKTabPad.exe fehlt. Bitte BK TabPad neu installieren." : "Das geht nur unter Windows"));
-  const c = require("child_process").execFile(SCHUTZ, args, { windowsHide: true, timeout: opt.timeout || 15000 }, e => { if (opt.onEnd) opt.onEnd(c); e && !opt.quiet ? rej(new Error("Windows-Befehl fehlgeschlagen")) : res(); });
-  try { c.stdin.end(opt.input !== undefined ? opt.input : undefined); } catch (e) {}
-  if (opt.onStart) opt.onStart(c);
+// Tastendrücke, Text und Sounds laufen über die Windows PowerShell (wie bis Version 1.0.7)
+const ps = script => new Promise((res, rej) => {
+  if (process.platform !== "win32") return rej(new Error("Das geht nur unter Windows"));
+  const enc = Buffer.from(script, "utf16le").toString("base64");
+  require("child_process").execFile("powershell.exe", ["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-EncodedCommand", enc], { windowsHide: true, timeout: 15000 }, e => e ? rej(new Error("Windows-Befehl fehlgeschlagen")) : res());
 });
-const pressKeys = (mods, vk, ext) => helper(["--tasten", mods.join(","), String(vk), ext ? "1" : "0"]);
+const PSKEY = `Add-Type -MemberDefinition '[DllImport("user32.dll")] public static extern void keybd_event(byte b,byte s,uint f,int e); [DllImport("user32.dll")] public static extern uint MapVirtualKey(uint c,uint t);' -Name K -Namespace W;
+function KD($v,$x){[W.K]::keybd_event($v,[W.K]::MapVirtualKey($v,0),$x,0)} function KU($v,$x){[W.K]::keybd_event($v,[W.K]::MapVirtualKey($v,0),$x+2,0)}`;
+const pressKeys = (mods, vk, ext) => ps(`${PSKEY}\n$m=@(${mods.join(",") || ""}); foreach($v in $m){KD $v 0}; KD ${vk} ${ext ? 1 : 0}; Start-Sleep -Milliseconds 40; KU ${vk} ${ext ? 1 : 0}; [array]::Reverse($m); foreach($v in $m){KU $v 0}`);
 const mediaKey = v => MEDIA[v] ? pressKeys([], MEDIA[v], true) : Promise.reject(new Error("Unbekannte Medientaste"));
 const MODS = { strg: 0xA2, ctrl: 0xA2, alt: 0xA4, umschalt: 0xA0, shift: 0xA0, win: 0x5B };
 const NAMED = { enter: 13, eingabe: 13, esc: 27, escape: 27, leertaste: 32, space: 32, tab: 9, pos1: 36, home: 36, ende: 35, end: 35, entf: 46, delete: 46, einfg: 45, insert: 45, bildauf: 33, bildab: 34, hoch: 38, runter: 40, links: 37, rechts: 39, rücktaste: 8, backspace: 8, pause: 19, druck: 44 };
@@ -384,8 +385,10 @@ const kids = new Set();
 function playSound(name) {
   const f = path.join(SOUNDS, path.basename(String(name)));
   if (!name || !fs.existsSync(f)) throw new Error(`Sound „${name}“ nicht gefunden. Im PC-Fenster unter „Sounds“ hinzufügen.`);
-  if (!SCHUTZ || !fs.existsSync(SCHUTZ)) throw new Error(process.platform === "win32" ? "BKTabPad.exe fehlt. Bitte BK TabPad neu installieren." : "Sounds gehen nur unter Windows");
-  helper(["--sound", f], { timeout: 600000, quiet: true, onStart: c => kids.add(c), onEnd: c => kids.delete(c) }).catch(e => console.log("Sound: " + e.message));
+  if (process.platform !== "win32") throw new Error("Sounds gehen nur unter Windows");
+  const script = `Add-Type -AssemblyName presentationCore; $f=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${b64(f)}')); $p=New-Object System.Windows.Media.MediaPlayer; $p.Open([uri]$f); $p.Play(); $n=0; while(-not $p.NaturalDuration.HasTimeSpan -and $n -lt 50){Start-Sleep -Milliseconds 100;$n++}; if($p.NaturalDuration.HasTimeSpan){Start-Sleep -Milliseconds ([int]$p.NaturalDuration.TimeSpan.TotalMilliseconds+300)}`;
+  const c = require("child_process").execFile("powershell.exe", ["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-EncodedCommand", Buffer.from(script, "utf16le").toString("base64")], { windowsHide: true, timeout: 600000 }, () => kids.delete(c));
+  kids.add(c);
 }
 const two = (v, sep) => { const i = String(v).indexOf(sep); return i < 0 ? [String(v), ""] : [v.slice(0, i), v.slice(i + sep.length)]; };
 const MEDIA_ACT = { "Abspielen": "PLAY", "Pause": "PAUSE", "Stopp": "STOP", "Neustart": "RESTART" };
@@ -396,7 +399,7 @@ Object.assign(ACTIONS, {
   "Sounds stoppen": () => { for (const c of kids) { try { c.kill(); } catch (e) {} } kids.clear(); },
   "Text einfügen": v => {
     if (!String(v).trim()) throw new Error("Bitte einen Text eintragen");
-    return helper(["--text"], { input: b64(String(v).slice(0, 1000)) + "\n" });
+    return ps(`${PSKEY}\nSet-Clipboard -Value ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${b64(String(v).slice(0, 1000))}'))); Start-Sleep -Milliseconds 150; KD 0xA2 0; KD 0x56 0; Start-Sleep -Milliseconds 40; KU 0x56 0; KU 0xA2 0`);
   },
   "Warten (Sekunden)": v => sleep(Math.min(600, Math.max(0, +String(v).replace(",", ".") || 0)) * 1000),
   "OBS: Replay speichern": async () => {

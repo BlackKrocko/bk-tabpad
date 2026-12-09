@@ -34,10 +34,6 @@ static class Program
     static void Main(string[] args)
     {
         if (args.Length > 0 && args[0] == "--schutz") { Schutz(); return; }
-        // Helfer für den Server: Tasten, Text und Sounds direkt mit Windows-Funktionen statt über PowerShell
-        if (args.Length == 4 && args[0] == "--tasten") { try { Tasten(args[1], args[2], args[3]); } catch { Environment.Exit(1); } return; }
-        if (args.Length == 1 && args[0] == "--text") { try { TextEinfuegen(); } catch { Environment.Exit(1); } return; }
-        if (args.Length == 2 && args[0] == "--sound") { try { SoundAbspielen(args[1]); } catch { Environment.Exit(1); } return; }
         bool quiet = Array.IndexOf(args, "--leise") >= 0;
         bool created;
         Mutex mutex = new Mutex(true, "BKTabPad-EinzelInstanz", out created);
@@ -304,48 +300,6 @@ static class Program
             if (on) k.SetValue("BKTabPad", "\"" + Application.ExecutablePath + "\" --leise");
             else { k.DeleteValue("BKTabPad", false); k.DeleteValue("TabletDeck", false); }
         }
-    }
-
-    [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
-    [DllImport("user32.dll")] static extern uint MapVirtualKey(uint code, uint type);
-    [DllImport("winmm.dll", CharSet = CharSet.Unicode)] static extern int mciSendString(string command, StringBuilder ret, int retLen, IntPtr callback);
-
-    static void Key(byte vk, bool ext, bool up)
-    {
-        keybd_event(vk, (byte)MapVirtualKey(vk, 0), (ext ? 1u : 0u) | (up ? 2u : 0u), UIntPtr.Zero);
-    }
-
-    // --tasten "162,164" 70 0  →  Strg+Alt+F gedrückt und wieder losgelassen
-    static void Tasten(string mods, string vk, string ext)
-    {
-        List<byte> m = new List<byte>();
-        foreach (string x in mods.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries)) m.Add(byte.Parse(x.Trim()));
-        byte v = byte.Parse(vk); bool e = ext == "1";
-        foreach (byte x in m) Key(x, false, false);
-        Key(v, e, false); Thread.Sleep(40); Key(v, e, true);
-        m.Reverse();
-        foreach (byte x in m) Key(x, false, true);
-    }
-
-    // --text: Text (Base64, UTF-8) kommt über die Eingabe, wird in die Zwischenablage gelegt und mit Strg+V eingefügt
-    static void TextEinfuegen()
-    {
-        string b = new StreamReader(Console.OpenStandardInput(), Encoding.ASCII).ReadToEnd().Trim();
-        string t = Encoding.UTF8.GetString(Convert.FromBase64String(b));
-        if (t.Length == 0) return;
-        Clipboard.SetText(t);
-        Thread.Sleep(150);
-        Key(0xA2, false, false); Key(0x56, false, false); Thread.Sleep(40); Key(0x56, false, true); Key(0xA2, false, true);
-        Thread.Sleep(100);
-    }
-
-    // --sound <Datei>: spielt MP3/WAV/WMA/M4A über die Windows-Mediensteuerung, bis zum Ende
-    static void SoundAbspielen(string f)
-    {
-        if (!File.Exists(f) || f.IndexOf('"') >= 0) return;
-        if (mciSendString("open \"" + f + "\" type mpegvideo alias bks", null, 0, IntPtr.Zero) != 0) return;
-        mciSendString("play bks wait", null, 0, IntPtr.Zero);
-        mciSendString("close bks", null, 0, IntPtr.Zero);
     }
 
     // Entfernen ohne das Deinstallationsprogramm (unins000.exe), z. B. wenn Windows-Smart-App-Control es blockiert.
