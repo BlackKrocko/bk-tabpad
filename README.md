@@ -123,14 +123,10 @@ Wie du selbst baust, steht in [BAUEN.md](BAUEN.md).
 
 ---
 
-## ✍️ Code signing policy
+## ✍️ Signatur
 
-BK TabPad hat die kostenlose Code-Signierung für Open-Source-Projekte bei der SignPath Foundation beantragt. Nach der Zusage gilt:
-**Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).**
-
-- Signiert werden nur Setup-Dateien, die GitHub aus diesem Repository baut ([build.yml](.github/workflows/build.yml)). Jede Signierung wird von Hand freigegeben.
-- **Team:** Authors, Reviewers und Approvers: [BlackKrocko](https://github.com/BlackKrocko). Beiträge anderer prüft BlackKrocko vor der Übernahme.
-- Alle Team-Mitglieder nutzen Zwei-Faktor-Anmeldung bei GitHub und SignPath.
+BK TabPad ist derzeit **nicht digital signiert**. Windows zeigt deshalb beim ersten Start eine Warnung („Der Computer wurde durch Windows geschützt“ → **Weitere Informationen** → **Trotzdem ausführen**).
+So prüfst du, dass deine Datei echt ist: Vergleiche die SHA-256-Prüfsumme mit `Pruefsumme.txt` im Release. Die Setup-Dateien baut GitHub direkt aus diesem Quelltext ([build.yml](.github/workflows/build.yml)).
 
 ### Privacy policy
 
