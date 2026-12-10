@@ -7,6 +7,9 @@ Made by **BlackKrocko** · [Twitch](https://www.twitch.tv/blackkrocko) · [YouTu
 
 ---
 
+
+![BK TabPad auf dem Tablet](docs/oberflaeche.png)
+
 ## 📥 Download
 
 👉 **[Neueste Version herunterladen](https://github.com/BlackKrocko/bk-tabpad/releases/latest)**
