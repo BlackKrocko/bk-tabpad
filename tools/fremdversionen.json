@@ -1,5 +1,5 @@
 {
   "hinweis": "Versionen der mitgelieferten Fremdprogramme in der letzten Setup-Datei. Wird vom woechentlichen Check gepflegt.",
   "node": "v22.24.0",
-  "cloudflared": ""
+  "cloudflared": "2026.12.1"
 }
