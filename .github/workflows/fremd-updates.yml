@@ -1,0 +1,98 @@
+name: Fremd-Updates pruefen
+
+# Prueft jede Woche, ob es ein neues Node.js 22 (LTS) oder ein neues cloudflared gibt.
+# Wenn ja: Versionsnummer von BK TabPad +1, neue Setup-Datei bauen, als ENTWURF ablegen
+# und BlackKrocko per Issue benachrichtigen. Veroeffentlicht wird NIE automatisch.
+on:
+  schedule:
+    - cron: "17 6 * * 2"   # dienstags 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      neu: ${{ steps.check.outputs.neu }}
+      sha: ${{ steps.bump.outputs.sha }}
+      version: ${{ steps.bump.outputs.version }}
+      notizen: ${{ steps.check.outputs.notizen }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Neueste Versionen abfragen
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          node_neu=$(curl -fsSL https://nodejs.org/dist/index.json | jq -r '[.[] | select(.lts != false and (.version | startswith("v22.")))][0].version')
+          cfd_neu=$(gh api repos/cloudflare/cloudflared/releases/latest --jq .tag_name)
+          node_alt=$(jq -r .node tools/fremdversionen.json)
+          cfd_alt=$(jq -r .cloudflared tools/fremdversionen.json)
+          echo "Node: $node_alt -> $node_neu | cloudflared: $cfd_alt -> $cfd_neu"
+          if [ -z "$node_neu" ] || [ "$node_neu" = "null" ] || [ -z "$cfd_neu" ]; then echo "Abfrage fehlgeschlagen"; exit 1; fi
+          if [ -z "$cfd_alt" ] || [ -z "$node_alt" ]; then
+            echo "Erster Lauf: Versionen nur merken, nichts bauen."
+            jq --arg n "$node_neu" --arg c "$cfd_neu" '.node=$n | .cloudflared=$c' tools/fremdversionen.json > t.json && mv t.json tools/fremdversionen.json
+            git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add tools/fremdversionen.json; git commit -m "Fremdprogramm-Versionen gemerkt (Node $node_neu, cloudflared $cfd_neu)"; git push
+            echo "neu=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          notizen=""
+          if [ "$node_neu" != "$node_alt" ]; then notizen="$notizen- Node.js von $node_alt auf $node_neu aktualisiert (https://github.com/nodejs/node/releases/tag/$node_neu)."$'\n'; fi
+          if [ "$cfd_neu" != "$cfd_alt" ]; then notizen="$notizen- cloudflared (Fernzugriff) von $cfd_alt auf $cfd_neu aktualisiert (https://github.com/cloudflare/cloudflared/releases/tag/$cfd_neu)."$'\n'; fi
+          if [ -z "$notizen" ]; then echo "neu=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "neu=true" >> "$GITHUB_OUTPUT"
+          { echo "notizen<<ENDE"; printf '%s' "$notizen"; echo "ENDE"; } >> "$GITHUB_OUTPUT"
+          jq --arg n "$node_neu" --arg c "$cfd_neu" '.node=$n | .cloudflared=$c' tools/fremdversionen.json > t.json && mv t.json tools/fremdversionen.json
+
+      - name: Versionsnummer erhoehen und speichern
+        id: bump
+        if: steps.check.outputs.neu == 'true'
+        run: |
+          set -e
+          alt=$(grep -oP 'VERSION = "\K[0-9.]+' server.js)
+          neu=$(echo "$alt" | awk -F. '{print $1"."$2"."($3+1)}')
+          sed -i "s/VERSION = \"$alt\"/VERSION = \"$neu\"/" server.js
+          sed -i "s/\"version\": \"$alt\"/\"version\": \"$neu\"/" package.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add server.js package.json tools/fremdversionen.json
+          git commit -m "$neu: Fremdprogramme aktualisiert (automatischer Check)"
+          git push
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "version=$neu" >> "$GITHUB_OUTPUT"
+
+  bauen:
+    needs: pruefen
+    if: needs.pruefen.outputs.neu == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/build.yml
+    with:
+      entwurf: true
+      ref: ${{ needs.pruefen.outputs.sha }}
+      titel: ${{ needs.pruefen.outputs.version }} [Sicherheit]
+      notizen: |
+        🔒 Sicherheit
+        ${{ needs.pruefen.outputs.notizen }}
+        Sonst keine Änderungen. Einfach über die alte Version drüberinstallieren, deine Einstellungen bleiben erhalten.
+
+  melden:
+    needs: [pruefen, bauen]
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: BlackKrocko benachrichtigen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ needs.pruefen.outputs.version }}
+          N: ${{ needs.pruefen.outputs.notizen }}
+        run: |
+          gh issue create -R "${{ github.repository }}" --title "Neue Version $V als Entwurf bereit (Fremd-Updates)" --body "$(printf 'Der wöchentliche Check hat neue Versionen gefunden und **%s** als **Entwurf** gebaut:\n\n%s\nSo geht es weiter:\n1. Entwurf unter Releases öffnen, Setup herunterladen und kurz testen.\n2. Setup bei VirusTotal prüfen (Microsoft muss grün sein).\n3. Veröffentlichen (Haken „Set as the latest release“).\n\nDanach kann dieses Issue geschlossen werden.' "$V" "$N")"

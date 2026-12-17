@@ -1,7 +1,7 @@
 name: Setup bauen
 
 # Baut die Setup-Datei auf einem sauberen Windows-Rechner von GitHub.
-# Startet nur von Hand (Actions -> "Setup bauen" -> "Run workflow") oder bei einem neuen Versions-Tag.
+# Startet von Hand (Actions -> "Setup bauen" -> "Run workflow") oder aus dem wöchentlichen Fremd-Update-Check.
 on:
   workflow_dispatch:
     inputs:
@@ -9,11 +9,25 @@ on:
         description: "Release-Entwurf für die Version aus server.js anlegen"
         type: boolean
         default: false
+  workflow_call:
+    inputs:
+      entwurf:
+        type: boolean
+        default: true
+      ref:
+        type: string
+        default: ""
+      titel:
+        type: string
+        default: ""
+      notizen:
+        type: string
+        default: ""
 
 permissions:
   contents: read
 
-# Bei einem Versions-Tag (z. B. v1.0.9) legt GitHub zusätzlich einen ENTWURF für das Release an.
+# Mit "entwurf" legt GitHub zusätzlich einen ENTWURF für das Release an.
 # Ein Entwurf ist nicht öffentlich. Veröffentlicht wird erst, wenn BlackKrocko ihn von Hand freigibt.
 
 jobs:
@@ -24,6 +38,8 @@ jobs:
     steps:
       - name: Quelltext holen
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       - name: Inno Setup pruefen
         shell: pwsh
@@ -45,12 +61,17 @@ jobs:
             Fertig/Pruefsumme.txt
           if-no-files-found: error
 
-      - name: Release-Entwurf anlegen (nur bei Versions-Tag oder Haken)
+      - name: Release-Entwurf anlegen (nur mit Haken)
         if: inputs.entwurf
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+          TITEL: ${{ inputs.titel }}
+          NOTIZEN: ${{ inputs.notizen }}
         run: |
           $v = [regex]::Match((Get-Content server.js -Raw), 'VERSION = "([^"]+)"').Groups[1].Value
+          $t = if ($env:TITEL) { $env:TITEL } else { $v }
+          $n = if ($env:NOTIZEN) { $env:NOTIZEN } else { "Text folgt" }
+          $sha = git rev-parse HEAD
           $files = @((Get-ChildItem Fertig\BK-TabPad-Setup-*.exe).FullName, "Fertig\Pruefsumme.txt")
-          gh release create "v$v" --draft --target "${{ github.sha }}" --title "$v" --notes "Text folgt" @files
+          gh release create "v$v" --draft --target $sha --title "$t" --notes "$n" @files
