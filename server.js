@@ -1,7 +1,7 @@
 // Tablet Deck – PC-Companion v0.1 (ohne Abhängigkeiten, benötigt Node.js 22 oder neuer)
 if (typeof WebSocket === "undefined") { console.log("Bitte Node.js 22 oder neuer installieren: https://nodejs.org"); process.exit(1); }
 const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), crypto = require("crypto"), { exec } = require("child_process");
-const PORT = 8765, VERSION = "1.0.8";
+const PORT = 8765, VERSION = "1.0.9";
 const parentArg = process.argv.find(x => x.startsWith("--parent="));
 if (parentArg) setInterval(() => { try { process.kill(+parentArg.slice(9), 0); } catch (e) { if (e.code === "ESRCH") process.exit(0); } }, 3000);
 const BASE = process.env.APPDATA || os.homedir();
