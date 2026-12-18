@@ -1,7 +1,7 @@
 // Tablet Deck – PC-Companion v0.1 (ohne Abhängigkeiten, benötigt Node.js 22 oder neuer)
 if (typeof WebSocket === "undefined") { console.log("Bitte Node.js 22 oder neuer installieren: https://nodejs.org"); process.exit(1); }
 const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), crypto = require("crypto"), { exec } = require("child_process");
-const PORT = 8765, VERSION = "1.0.9";
+const PORT = 8765, VERSION = "1.0.10";
 const parentArg = process.argv.find(x => x.startsWith("--parent="));
 if (parentArg) setInterval(() => { try { process.kill(+parentArg.slice(9), 0); } catch (e) { if (e.code === "ESRCH") process.exit(0); } }, 3000);
 const BASE = process.env.APPDATA || os.homedir();
@@ -362,7 +362,26 @@ const ps = script => new Promise((res, rej) => {
 const PSKEY = `Add-Type -MemberDefinition '[DllImport("user32.dll")] public static extern void keybd_event(byte b,byte s,uint f,int e); [DllImport("user32.dll")] public static extern uint MapVirtualKey(uint c,uint t);' -Name K -Namespace W;
 function KD($v,$x){[W.K]::keybd_event($v,[W.K]::MapVirtualKey($v,0),$x,0)} function KU($v,$x){[W.K]::keybd_event($v,[W.K]::MapVirtualKey($v,0),$x+2,0)}`;
 const pressKeys = (mods, vk, ext) => ps(`${PSKEY}\n$m=@(${mods.join(",") || ""}); foreach($v in $m){KD $v 0}; KD ${vk} ${ext ? 1 : 0}; Start-Sleep -Milliseconds 40; KU ${vk} ${ext ? 1 : 0}; [array]::Reverse($m); foreach($v in $m){KU $v 0}`);
-const mediaKey = v => MEDIA[v] ? pressKeys([], MEDIA[v], true) : Promise.reject(new Error("Unbekannte Medientaste"));
+// Play/Pause, Weiter, Zurück und Stopp gehen direkt an die Windows-Mediensteuerung (SMTC).
+// So erreichen sie auch Browser wie Firefox, Chrome und Edge (YouTube, Twitch …) und nicht nur Spotify.
+// Es wird bevorzugt die Quelle gesteuert, die gerade spielt. Klappt das nicht, wird wie früher eine Medientaste gedrückt.
+const SMTC = { "Play/Pause": "TryTogglePlayPauseAsync", "Nächster Titel": "TrySkipNextAsync", "Vorheriger Titel": "TrySkipPreviousAsync", "Stopp": "TryStopAsync" };
+const smtcScript = (fn, vk) => `${PSKEY}
+$ok=$false
+try {
+  Add-Type -AssemblyName System.Runtime.WindowsRuntime
+  $at=([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation\`1' })[0]
+  function Aw($op,[Type]$t){ $tk=$at.MakeGenericMethod($t).Invoke($null,@($op)); [void]$tk.Wait(4000); $tk.Result }
+  $MT=[Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager,Windows.Media.Control,ContentType=WindowsRuntime]
+  $mgr=Aw ($MT::RequestAsync()) $MT
+  $all=@($mgr.GetSessions())
+  $s=$all | Where-Object { $_.GetPlaybackInfo().PlaybackStatus -eq 'Playing' } | Select-Object -First 1
+  if(-not $s){ $s=$mgr.GetCurrentSession() }
+  if(-not $s -and $all.Count -gt 0){ $s=$all[0] }
+  if($s){ $ok=[bool](Aw ($s.${fn}()) ([bool])) }
+} catch { $ok=$false }
+if(-not $ok){ KD ${vk} 1; Start-Sleep -Milliseconds 40; KU ${vk} 1 }`;
+const mediaKey = v => SMTC[v] ? ps(smtcScript(SMTC[v], MEDIA[v])) : MEDIA[v] ? pressKeys([], MEDIA[v], true) : Promise.reject(new Error("Unbekannte Medientaste"));
 const MODS = { strg: 0xA2, ctrl: 0xA2, alt: 0xA4, umschalt: 0xA0, shift: 0xA0, win: 0x5B };
 const NAMED = { enter: 13, eingabe: 13, esc: 27, escape: 27, leertaste: 32, space: 32, tab: 9, pos1: 36, home: 36, ende: 35, end: 35, entf: 46, delete: 46, einfg: 45, insert: 45, bildauf: 33, bildab: 34, hoch: 38, runter: 40, links: 37, rechts: 39, rücktaste: 8, backspace: 8, pause: 19, druck: 44 };
 const EXT = new Set([33, 34, 35, 36, 37, 38, 39, 40, 45, 46]);

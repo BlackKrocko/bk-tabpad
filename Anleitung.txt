@@ -109,8 +109,11 @@ diesen Schritt. Spaeter oeffnest du die Bilder im PC-Fenster unter
    Die Schritte laufen von oben nach unten. Klappt einer nicht, laufen die
    anderen trotzdem, und du siehst, welcher Schritt fehlgeschlagen ist.
    Zur Sicherheit musst du die Panik-Taste standardmaessig zweimal tippen.
-   Die Medientasten wirken wie die Tasten einer Multimedia-Tastatur. Spotify
-   muss dafuer laufen.
+   Play/Pause, Naechster/Vorheriger Titel und Stopp steuern direkt die Musik,
+   die in Windows gerade spielt: Spotify, aber auch YouTube oder Twitch im
+   Browser (Firefox, Chrome, Edge). "Naechster Titel" geht bei YouTube nur mit
+   Playlist oder eingeschaltetem Autoplay. Lauter/Leiser/Stumm wirken wie die
+   Tasten einer Multimedia-Tastatur.
 
    WARTEN: In der Panik-Taste gibt es den Schritt "Warten (Sekunden)".
    Beispiel: Szene "Gleich zurueck", 300 Sekunden warten, Szene "Live".
